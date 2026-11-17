@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "destila"
+version = "0.2.0"
+description = "Extrator de informações de ementas construído por destilação de um modelo de linguagem (Oficina de Integração, UTFPR Apucarana)"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.6"]
+
+[project.optional-dependencies]
+# testes e padronização: todo mundo instala
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+# Frente A: leitura do corpus
+dados = ["duckdb>=1.0", "pyarrow>=15"]
+# Frente B: professor (Ollama ou API compatível), treino e inferência do aluno
+modelo = ["openai>=1.30", "transformers>=4.45", "peft>=0.12", "trl>=0.11", "datasets>=2.20", "accelerate>=0.33"]
+# Frente C: métricas, gráficos e auditoria
+avaliacao = ["scikit-learn>=1.4", "matplotlib>=3.8", "transformers>=4.45"]
+
+[project.scripts]
+destila-validar = "destila.contrato:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

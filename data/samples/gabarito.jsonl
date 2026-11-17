@@ -1,0 +1,3 @@
+{"doc_id": "294ec58aa1480825", "anotador": "exemplo", "campos": {"resultado": "parcialmente_provido", "dano_moral_reconhecido": true, "valor_dano_moral": 6000.0, "segmento": "banco_financeira"}, "observacao": ""}
+{"doc_id": "3ce22971cf5aeea8", "anotador": "exemplo", "campos": {"resultado": "nao_provido", "dano_moral_reconhecido": false, "valor_dano_moral": null, "segmento": "seguro"}, "observacao": ""}
+{"doc_id": "78c8cb824c7c3cc4", "anotador": "exemplo", "campos": {"resultado": "nao_conhecido", "dano_moral_reconhecido": null, "valor_dano_moral": null, "segmento": "telecom"}, "observacao": ""}
