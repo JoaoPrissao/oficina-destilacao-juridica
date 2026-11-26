@@ -7,9 +7,9 @@ o modelo acertou. **A1 tem prazo curto porque destrava as outras duas frentes.**
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| A1: amostra do corpus | sex 21/11 | a fazer |
-| A2: gabarito dos 100 documentos de teste | ter 25/11 | a fazer |
-| A3: seção de dados do relatório e slides | dom 30/11 | a fazer |
+| A1: amostra do corpus | sex 21/11 | amostra validada, em revisão |
+| A2: gabarito dos 100 documentos de teste | ter 25/11 | planilha pronta, revisão humana pendente |
+| A3: seção de dados do relatório e slides | dom 30/11 | seção de dados redigida, métricas da revisão pendentes |
 
 ---
 
