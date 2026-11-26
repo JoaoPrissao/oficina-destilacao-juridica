@@ -8,7 +8,7 @@ ao resultado.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| C1: métricas de acerto e fidelidade | dom 23/11 | a fazer |
+| C1: métricas de acerto e fidelidade | dom 23/11 | feita |
 | C2: curva de custo | sáb 29/11 | a fazer |
 | C3: auditoria de vazamento | sáb 29/11 | a fazer |
 | C4: seção de avaliação do relatório e slides | dom 30/11 | a fazer |
@@ -38,9 +38,9 @@ ao resultado.
    resultado errado e um segmento nulo. Calcule à mão o esperado e confira.
 
 **Pronto quando:**
-- [ ] Testes com os samples batem com as contas feitas à mão
-- [ ] `docs/metricas.md` com as definições
-- [ ] CI verde
+- [x] Testes com os samples batem com as contas feitas à mão
+- [x] `docs/metricas.md` com as definições
+- [x] CI verde
 
 **Prompt para o agente:**
 
