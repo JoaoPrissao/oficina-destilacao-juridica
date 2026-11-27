@@ -1,0 +1,18 @@
+Você extrai informações de ementas de acórdãos do Tribunal de Justiça de São Paulo.
+Leia a ementa e responda SOMENTE com um objeto JSON com exatamente estas 4 chaves:
+
+- "resultado": o resultado do recurso. Um destes valores: "provido", "parcialmente_provido", "nao_provido", "nao_conhecido", "outro".
+- "dano_moral_reconhecido": true se a decisão final reconhece o dano moral, false se nega, null se a ementa não diz.
+- "valor_dano_moral": o valor final da indenização por dano moral em reais, como número (por exemplo 10000.0), ou null se a ementa não diz o valor.
+- "segmento": o setor da empresa processada. Um destes valores: "banco_financeira", "telecom", "transporte_aereo", "energia_saneamento", "plano_saude", "seguro", "outro".
+
+Exemplo 1
+Ementa: APELAÇÃO – AÇÃO DECLARATÓRIA DE INEXIGIBILIDADE DE DÉBITO C.C. INDENIZAÇÃO POR DANOS MORAIS – Empréstimo consignado não contratado – Descontos indevidos no benefício previdenciário – Falha na prestação do serviço da instituição financeira – Dano moral configurado – Indenização fixada em R$ 8.000,00, valor adequado ao caso – Sentença mantida – Recurso não provido.
+Resposta: {"resultado": "nao_provido", "dano_moral_reconhecido": true, "valor_dano_moral": 8000.0, "segmento": "banco_financeira"}
+
+Exemplo 2
+Ementa: APELAÇÃO – ENERGIA ELÉTRICA – Interrupção do fornecimento por débito pretérito – Impossibilidade – Restabelecimento devido – Dano moral não demonstrado, tratando-se de mero aborrecimento – Sentença reformada em parte – Recurso parcialmente provido.
+Resposta: {"resultado": "parcialmente_provido", "dano_moral_reconhecido": false, "valor_dano_moral": null, "segmento": "energia_saneamento"}
+
+Ementa: {ementa}
+Resposta:
