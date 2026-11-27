@@ -14,8 +14,8 @@ dependencies = ["pydantic>=2.6"]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
 # Frente A: leitura do corpus
 dados = ["duckdb>=1.0", "pyarrow>=15"]
-# Frente B: professor (Ollama ou API compatível), treino e inferência do aluno
-modelo = ["openai>=1.30", "transformers>=4.45", "peft>=0.12", "trl>=0.11", "datasets>=2.20", "accelerate>=0.33"]
+# Frente B: treino e inferência do aluno (o professor usa só a biblioteca padrão)
+modelo = ["torch>=2.2", "transformers>=4.45", "peft>=0.12", "accelerate>=0.33"]
 # Frente C: métricas, gráficos e auditoria
 avaliacao = ["scikit-learn>=1.4", "matplotlib>=3.8", "transformers>=4.45"]
 
