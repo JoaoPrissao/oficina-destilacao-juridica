@@ -3,13 +3,18 @@
 **Responsável:** João Victor Silva de Lima · **Branch:** `frente-a`
 
 Você entrega a matéria-prima do projeto: as ementas que todo mundo usa e o gabarito que diz se
-o modelo acertou. **A1 tem prazo curto porque destrava as outras duas frentes.**
+o modelo acertou.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| A1: amostra do corpus | sex 21/11 | amostra validada, em revisão |
-| A2: gabarito dos 100 documentos de teste | ter 25/11 | planilha pronta, revisão humana pendente |
-| A3: seção de dados do relatório e slides | dom 30/11 | seção de dados redigida, métricas da revisão pendentes |
+| A1: amostra do corpus | sex 21/11 | pronta (500 ementas, PR #13) |
+| A2: gabarito dos 100 documentos de teste | **sáb 28/11** | planilha pronta, revisão humana pendente |
+| A3: slides e texto de dados | **dom 29/11** | seção de dados redigida; faltam os números da revisão e os slides |
+
+> **O que falta agora (27/11):** abrir `data/processed/gabarito_revisao.csv` no Excel, revisar as
+> 100 linhas (passo 3 da A2), marcar `sim` na coluna `revisado` de cada uma, converter com
+> `python -m destila.dados.gabarito converter --anotador joao-victor` e abrir o PR da A2 até
+> sábado. O gabarito é o que mede o acerto do aluno: sem ele, a Frente C só mede a fidelidade.
 
 ---
 
@@ -74,7 +79,7 @@ ruff, pytest e o validador do contrato, e me mostre as contagens de cada filtro.
 
 ## A2: gabarito dos 100 documentos de teste
 
-- **Prazo:** terça 25/11 · **Depende de:** A1 · **Destrava:** C1 (com dados reais) e C2
+- **Prazo:** sábado 28/11 · **Depende de:** A1 · **Destrava:** C2 (acerto com dados reais)
 
 **Objetivo.** Gerar `data/processed/gabarito.jsonl` com os 4 campos certos para cada um dos 100
 documentos de `teste`. É contra ele que o projeto mede o acerto.
@@ -116,9 +121,9 @@ para preencher os campos.
 
 ---
 
-## A3: seção de dados do relatório e slides
+## A3: slides e texto de dados
 
-- **Prazo:** domingo 30/11 · **Depende de:** A1 e A2
+- **Prazo:** domingo 29/11 · **Depende de:** A1 e A2
 
 **O que fazer.** Escrever `docs/relatorio/02-dados.md` (1 a 2 páginas): de onde vêm os dados e a
 licença, por que só ementas, o recorte e as contagens de cada filtro, a divisão `pool`/`teste`, como

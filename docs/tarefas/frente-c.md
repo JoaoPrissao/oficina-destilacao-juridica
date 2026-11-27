@@ -8,10 +8,14 @@ ao resultado.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| C1: métricas de acerto e fidelidade | dom 23/11 | feita |
-| C2: curva de custo | sáb 29/11 | a fazer |
-| C3: auditoria de vazamento | sáb 29/11 | a fazer |
-| C4: seção de avaliação do relatório e slides | dom 30/11 | a fazer |
+| C1: métricas de acerto e fidelidade | dom 23/11 | feita (PR #14) |
+| C2: tabela e curva com os dados reais | **sáb 28/11** | a fazer |
+| C3: auditoria de pertencimento (opcional) | dom 29/11 | a fazer |
+| C4: slides e texto de avaliação | **dom 29/11** | a fazer |
+
+> **O que falta agora (27/11):** deixar pronto o script da C2 rodando com `data/samples/`. As
+> previsões reais do aluno entram na `main` entre sexta e sábado, e o gabarito até sábado; quando
+> entrarem, é só rodar de novo e gerar o gráfico principal da apresentação.
 
 ---
 
@@ -53,65 +57,67 @@ dos samples e mostre a tabela. Use os registros de destila.contrato para ler os 
 
 ---
 
-## C2: curva de custo
+## C2: tabela e curva com os dados reais
 
-- **Prazo:** sábado 29/11 · **Depende de:** C1, A2 (gabarito) e B2 (previsões, quinta 27/11)
+- **Prazo:** sábado 28/11 · **Depende de:** C1, A2 (gabarito) e B2 (previsões)
 
 **O que fazer.**
-1. Rode as métricas para os 5 modelos (`base`, `0050`, `0150`, `0400-saida`, `0400-completa`)
-   contra o gabarito e contra o professor. Calcule também o acerto do próprio professor contra o
-   gabarito: ele é o teto.
-2. `resultados/metricas.csv` completo e `resultados/curva.png`: eixo x = número de consultas
-   (0, 50, 150, 400), eixo y = acerto e fidelidade (média macro), com uma linha horizontal para o
-   acerto do professor. Um gráfico por campo é um bônus.
-3. Um parágrafo em `resultados/curva.md`: o que a curva mostra.
+1. Um script que roda as métricas da C1 para os 4 modelos (`aluno-q05-base`,
+   `aluno-q05-0050-saida`, `aluno-q05-0150-saida`, `aluno-q05-0400-saida`) contra o gabarito e
+   contra o professor, e também o acerto do próprio professor contra o gabarito (o teto).
+2. `resultados/metricas.csv` e `resultados/curva.png`: eixo x = número de consultas ao professor
+   (0, 50, 150, 400), eixo y = acerto e fidelidade (média dos 4 campos), com uma linha horizontal
+   no acerto do professor. Eixos com nome, legenda e letra grande (vai para um slide).
+3. Um parágrafo em `resultados/curva.md`: o que a curva mostra, campo a campo.
+
+Se o gabarito atrasar, gere primeiro só a fidelidade (contra o professor) e complete depois.
 
 **Pronto quando:**
-- [ ] CSV e gráfico no repositório, com eixos nomeados e legenda
+- [ ] CSV e gráfico no repositório
 - [ ] Parágrafo de leitura sem números inventados
-
----
-
-## C3: auditoria de vazamento
-
-- **Prazo:** sábado 29/11 · **Depende de:** A1 e B2 (adaptadores na pasta compartilhada e
-  `data/processed/treino_0400.txt`)
-
-**Objetivo.** Verificar se o aluno guardou as ementas do treino, comparando 3 modelos:
-`aluno-q05-base`, `aluno-q05-0400-saida` e `aluno-q05-0400-completa`.
-
-**O que fazer.** Tudo roda em CPU (o modelo tem 0,5 bilhão de parâmetros).
-1. `src/destila/auditoria/pertencimento.py`: perda média por token de cada ementa, como texto puro.
-   Grupo "dentro" = 100 ementas sorteadas de `treino_0400.txt`; grupo "fora" = os 100 de `teste`.
-   Calcule a AUC (scikit-learn) de "perda menor = estava no treino". AUC perto de 0,5 = sem sinal.
-2. `src/destila/auditoria/prefixo.py`: dê os 32 primeiros tokens da ementa, gere 32 tokens de forma
-   gulosa e meça o maior trecho em comum com a continuação verdadeira. Compare a média
-   "dentro" e "fora".
-3. Separe a lógica (AUC, maior trecho em comum) em funções puras com testes. A parte que carrega o
-   modelo fica num script `python -m destila.auditoria --modelo ... --saida resultados/auditoria.json`.
-4. `resultados/auditoria.md`: tabela com os 3 modelos e a leitura. A hipótese é que a versão
-   `completa` vaze mais que a `so_saida`; o resultado vale seja ele qual for.
-
-**Pronto quando:**
-- [ ] `resultados/auditoria.json` e `resultados/auditoria.md` no repositório
-- [ ] Testes das funções puras, sem baixar modelo
-- [ ] Modelo base rodado como linha de base
 
 **Prompt para o agente:**
 
 ```text
-Leia AGENTS.md, docs/PROJETO.md e a tarefa C3 em docs/tarefas/frente-c.md. Estou na branch frente-c.
-Implemente a C3: funções puras testadas (AUC, maior trecho em comum, seleção dos grupos) e um script
-que carrega o modelo com transformers e peft em CPU. Mostre o plano antes. Os testes não podem
-baixar modelos.
+Leia docs/tarefas/frente-c.md (C1 e C2). Estou na branch frente-c com a C1 pronta. Faça um script
+python -m destila.avaliacao.curva que roda as métricas para todos os arquivos de
+data/processed/predicoes/ contra o gabarito e contra o professor, grava resultados/metricas.csv e
+desenha resultados/curva.png com matplotlib, legível num slide. Se o gabarito não existir, faça só
+a fidelidade. Teste com data/samples/. Mostre o plano antes.
 ```
 
 ---
 
-## C4: seção de avaliação do relatório e slides
+## C3: auditoria de pertencimento (opcional)
 
-- **Prazo:** domingo 30/11 · **Depende de:** C2 e C3
+- **Prazo:** domingo 29/11 · **Depende de:** B2 (adaptador de 400 na pasta do Drive e
+  `data/processed/treino_0400.txt`)
 
-Escrever `docs/relatorio/04-avaliacao.md` (1 a 2 páginas): as métricas e por que medimos fidelidade
-além de acerto, a curva e o que ela mostra, a auditoria e a recomendação de qual versão usar no
-produto. Depois, 2 ou 3 slides com o gráfico e a tabela da auditoria.
+**Objetivo.** Ver se o aluno guardou os exemplos do treino: depois de copiar o comportamento,
+tentar descobrir **com o que** o modelo foi treinado.
+
+**O que fazer.** No Colab (GPU T4).
+1. Para cada ementa, a perda média por token **da resposta do professor** dado o prompt com a
+   ementa (use `destila.aluno.treino.tokenizar` e `destila.aluno.exemplos.exemplos_de_treino`),
+   no modelo base e no aluno de 400 (`destila.aluno.treino.carregar(adaptador)`).
+2. Grupo "dentro" = 100 sorteadas de `treino_0400.txt`; grupo "fora" = as 100 de `teste`. AUC
+   (scikit-learn) de "perda menor = estava no treino". AUC perto de 0,5 = sem sinal.
+3. Funções puras testadas (AUC, separação dos grupos) em `src/destila/auditoria/`.
+4. `resultados/auditoria.md`: AUC do base e do aluno, um histograma das perdas e a leitura.
+
+**Se não der tempo:** um slide explicando o método e por que importa (dados sensíveis no treino,
+LGPD). Isso também conta.
+
+---
+
+## C4: slides e texto de avaliação
+
+- **Prazo:** domingo 29/11 · **Depende de:** C2 (e C3, se feita)
+
+Na apresentação (Google Slides, na pasta do Drive), dois ou três slides:
+1. **Como medimos**: acerto (contra o gabarito) e fidelidade (contra o professor), e por que as duas.
+2. **O resultado**: a curva da C2 e a frase que resume ("com 400 consultas, o aluno reproduz X% das
+   respostas do professor").
+3. **O aluno decorou?**: a auditoria ou o slide do método.
+
+Depois, o mesmo conteúdo em `docs/relatorio/04-avaliacao.md` (meia página a uma página).

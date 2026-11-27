@@ -68,6 +68,8 @@ Só para os 100 documentos de `teste`. Os 4 campos sempre presentes (`null` quan
 ```
 
 Um por documento (os 500). O número de linhas do `pool` usadas no treino é o eixo x da curva.
+As listas de cada treino ficam em `data/processed/treino_<orçamento>.txt` e o resumo do treino
+em `data/processed/treino_resumo.json`.
 
 ### `predicoes/<modelo_id>.jsonl` (Frente B)
 
@@ -83,11 +85,10 @@ Um arquivo por modelo, só com os 100 de `teste`. Nomes dos modelos:
 | `aluno-q05-base` | Qwen2.5-0.5B sem treino (ponto zero da curva e linha de base da auditoria) |
 | `aluno-q05-0050-saida` | treinado com 50 rótulos, aprende só a resposta |
 | `aluno-q05-0150-saida` | treinado com 150 rótulos |
-| `aluno-q05-0400-saida` | treinado com os 400 rótulos (modelo do produto) |
-| `aluno-q05-0400-completa` | 400 rótulos, aprende documento e resposta (versão de auditoria) |
+| `aluno-q05-0400-saida` | treinado com os 400 rótulos (modelo da demonstração) |
 
 ### Saídas da Frente C (formato livre, mas versionadas)
 
 - `resultados/metricas.csv`: uma linha por modelo e referência (`gabarito` ou `professor`).
 - `resultados/curva.png`: acerto e fidelidade por número de consultas.
-- `resultados/auditoria.json` e `resultados/auditoria.md`.
+- `resultados/auditoria.md` (opcional).

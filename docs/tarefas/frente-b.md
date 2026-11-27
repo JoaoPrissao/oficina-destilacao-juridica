@@ -1,135 +1,101 @@
-# Frente B: professor, aluno e produto
+# Frente B: professor, aluno e demonstração
 
 **Responsável:** João Vitor Prissão Oliveira (também coordena) · **Branch:** `frente-b`
 
-Você consulta a caixa-preta, treina o aluno e transforma o resultado num produto que roda em
-processador comum. Também revisa e faz o merge dos PRs de todos.
+Você consulta a caixa-preta, treina o aluno no Colab, conduz a demonstração e monta a apresentação.
+Também revisa e faz o merge dos PRs de todos no mesmo dia em que chegarem.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| B0: base do repositório e coordenação | qua 18/11 | base feita em 17/11; falta convidar a equipe e criar a pasta de modelos |
-| B1: professor e rótulos | dom 23/11 | a fazer |
-| B2: treino do aluno e previsões | qui 27/11 | a fazer |
-| B3: linha de comando do produto | sáb 29/11 | a fazer |
-| B4: relatório final, slides e ensaio | ter 01/12 | a fazer |
+| B0: base do repositório e coordenação | sex 27/11 | falta compartilhar a pasta do Drive |
+| B1: professor rotula as 500 ementas | **sex 27/11** | código pronto; falta rodar no desktop |
+| B2: aluno no Colab e previsões | **sáb 28/11** | código e notebook prontos; falta rodar no Colab |
+| B3: demonstração ao vivo | dom 29/11 | pronta no notebook; falta escolher e ensaiar os exemplos |
+| B4: apresentação, relatório e ensaio | seg 30/11 | a fazer |
 
 ---
 
 ## B0: base do repositório e coordenação
 
-Já feito: contrato v2.0 com validador, leitura da resposta do modelo, cache de consultas, dados de
-exemplo, CI e as tarefas da equipe. Falta:
-- [ ] Publicar no GitHub: na raiz do projeto, `powershell -ExecutionPolicy Bypass -File scripts\configurar-github.ps1`
-      (cria o repositório privado, as branches `frente-a/b/c`, os rótulos, as semanas e as 12 issues).
-- [ ] Convidar os dois colegas como colaboradores no GitHub e atribuir as issues.
-- [ ] Criar a pasta compartilhada de modelos (Google Drive) e pôr o link no README.
-- [ ] Revisar os PRs no mesmo dia em que chegarem: o critério é o "Pronto quando" da tarefa.
+- [x] Repositório, contrato, CI, tarefas, convites no GitHub.
+- [ ] Compartilhar a pasta "Modelos Treinados" do Drive com os dois (editor).
+- [ ] Revisar os PRs no mesmo dia: o critério é o "Pronto quando" de cada tarefa.
 
 ---
 
-## B1: professor e rótulos
+## B1: professor rotula as 500 ementas
 
-- **Prazo:** domingo 23/11 · **Depende de:** A1 (sexta 21/11). Até lá, trabalhe com `data/samples/`
-- **Destrava:** B2
+- **Prazo:** sexta 27/11 · **Destrava:** B2
 
-**Objetivo.** Gerar `data/processed/rotulos_professor.jsonl` com a resposta do professor para os 500
-documentos.
+O código está pronto e testado: `prompts/p1.txt`, `src/destila/professor/prompt.py` (o mesmo
+prompt para professor e aluno), `cliente.py` (Ollama pela API nativa, com `num_ctx` de 4096) e
+`rotular.py` (com cache em `data/raw/`, retoma se cair).
 
-**O que fazer.**
-1. Instale o Ollama e baixe o professor: `ollama pull qwen2.5:7b` (cerca de 4,7 GB; cabe na
-   GTX 1660 Super de 6 GB; em CPU funciona, mais devagar). Confira a licença Apache 2.0 do modelo.
-2. Escreva `prompts/p1.txt`: instrução curta, os 4 campos com os valores permitidos (copie do
-   contrato) e dois exemplos **fictícios** (pegue de `data/samples/`). Peça só o JSON.
-3. Em `src/destila/professor/cliente.py`, um backend `Ollama` que segue o protocolo `Backend` de
-   `cache.py`: usa o cliente `openai` com `base_url="http://localhost:11434/v1"`, temperatura 0 e
-   `response_format={"type": "json_object"}`.
-4. Em `src/destila/professor/rotular.py`, o script
-   `python -m destila.professor.rotular --documentos ... --saida ...` que:
-   - passa cada documento pelo `ProfessorComCache`, com o cache salvo em `data/raw/` a cada 20
-     documentos (se cair no meio, retoma de onde parou);
-   - interpreta a resposta com `interpretar_resposta` e grava `RotuloProfessor` com o tempo gasto.
-5. Testes com um backend falso (como em `tests/test_cache.py`): montagem do prompt, retomada pelo
-   cache e gravação no formato certo. Nenhum teste chama o Ollama.
-6. Rode nos 500 documentos e faça commit do `rotulos_professor.jsonl`.
+**Como rodar** (no desktop com a GTX 1660 Super, Ollama ligado e `ollama pull qwen2.5:7b` feito):
 
-**Pronto quando:**
-- [ ] 500 linhas, validador ok (`--tipo rotulos`)
-- [ ] No PR: porcentagem de JSON válido, tempo total e por documento, máquina usada
-- [ ] Conferência rápida: leia 10 respostas do professor ao lado das ementas e anote os erros que viu
-
-**Prompt para o agente:**
-
-```text
-Leia AGENTS.md, docs/PROJETO.md, docs/contrato-dados.md e a tarefa B1 em docs/tarefas/frente-b.md.
-Estou na branch frente-b. Implemente os passos 2 a 5 da B1 reaproveitando destila.professor.cache
-e destila.professor.parser. Testes sem rede, com backend falso. Me mostre o plano antes e, no fim,
-como rodar o script nos samples com o Ollama ligado.
+```powershell
+.\.venv\Scripts\python.exe -m destila.professor.rotular --limite 5     # teste rápido
+.\.venv\Scripts\python.exe -m destila.professor.rotular                # as 500 (20 a 40 min)
+.\.venv\Scripts\python.exe -m destila.contrato validar data/processed/rotulos_professor.jsonl --tipo rotulos
 ```
 
+**Pronto quando:**
+- [ ] 500 linhas, validador ok, arquivo na `main`
+- [ ] Anotado para os slides: porcentagem de JSON válido e tempo por ementa (o comando imprime)
+- [ ] Leitura rápida de 10 respostas ao lado das ementas, com os erros que você viu
+
 ---
 
-## B2: treino do aluno e previsões
+## B2: aluno no Colab e previsões
 
-- **Prazo:** quinta 27/11 · **Depende de:** B1 · **Destrava:** C2 e C3
+- **Prazo:** sábado 28/11 · **Depende de:** B1 · **Destrava:** C2, C3 e B3
 
-**Objetivo.** Treinar o aluno com 50, 150 e 400 rótulos e gerar as previsões dos 5 modelos nos 100
-documentos de teste.
+O código está pronto: `src/destila/aluno/exemplos.py` (orçamentos aninhados 50 ⊂ 150 ⊂ 400, só
+`pool` com JSON válido, semente 42), `src/destila/aluno/treino.py` (LoRA com laço de treino
+próprio, perda só na resposta, retoma depois de queda) e o notebook
+`notebooks/b_treino_aluno.ipynb`. Testado de ponta a ponta em CPU com o modelo real.
 
-**O que fazer.**
-1. Em `src/destila/aluno/exemplos.py`: monta os exemplos de treino a partir de `documentos.jsonl`
-   e `rotulos_professor.jsonl`. Só documentos do `pool` com `json_valido`. Ordem sorteada com semente
-   42 e conjuntos **aninhados** (os 50 estão dentro dos 150, que estão dentro dos 400). Formato de
-   chat: o usuário manda o prompt `p1` com a ementa, o assistente responde o JSON do professor.
-   Grave a lista de `doc_id` de cada orçamento em `data/processed/treino_<orcamento>.txt`
-   (a Frente C precisa dela na auditoria).
-2. Em `src/destila/aluno/treino.py` (ou um notebook `notebooks/b_treino_aluno.ipynb` para o Colab):
-   LoRA com TRL/PEFT sobre `Qwen/Qwen2.5-0.5B-Instruct`. Parâmetros: orçamento e perda
-   (`so_saida` = só a resposta conta na perda; `completa` = documento e resposta). Confira na
-   documentação atual da TRL o nome do parâmetro de perda só na resposta. Use fp16 (a T4 do Colab
-   e a GTX 1660 não têm bf16). 3 épocas é um bom começo.
-3. Treine os 4 alunos: `0050-saida`, `0150-saida`, `0400-saida` e `0400-completa`.
-4. Em `src/destila/aluno/prever.py`: gera as previsões de um modelo (base ou adaptador) nos 100 de
-   `teste`, geração gulosa, `interpretar_resposta`, latência por documento. Grave
-   `data/processed/predicoes/<modelo_id>.jsonl` para os 5 modelos, incluindo `aluno-q05-base`.
-5. Suba os adaptadores para a pasta compartilhada (`modelos/<modelo_id>/`). Eles não vão para o git.
-6. Testes para a montagem dos exemplos (aninhamento, filtro de JSON válido, formato) com os samples.
+**Como rodar:**
+1. No PC: `gh auth token` e copie o resultado.
+2. Abra o notebook no Colab (link no README), ambiente com GPU T4, crie o segredo `GH_TOKEN` com o
+   token e *Executar tudo*. Leva de 30 a 40 minutos.
+3. O notebook treina 50, 150 e 400, salva os adaptadores na pasta "Modelos Treinados" do Drive,
+   gera as previsões dos 4 modelos nas 100 de `teste`, confere no validador e publica na `main`.
 
 **Pronto quando:**
-- [ ] 5 arquivos de previsões, validador ok
-- [ ] 4 adaptadores na pasta compartilhada, link no README
-- [ ] No PR: onde treinou, tempo de cada treino e perda final
-
-**Prompt para o agente:**
-
-```text
-Leia AGENTS.md, docs/PROJETO.md, docs/contrato-dados.md e a tarefa B2 em docs/tarefas/frente-b.md.
-Estou na branch frente-b, com documentos.jsonl e rotulos_professor.jsonl prontos. Implemente os
-passos 1, 2, 4 e 6 da B2. O treino roda no Colab (GPU T4) ou na minha GTX 1660 Super de 6 GB:
-deixe os dois caminhos documentados. Consulte a documentação atual da TRL antes de escolher os
-parâmetros. Mostre o plano antes.
-```
+- [ ] 4 arquivos em `data/processed/predicoes/`, validador ok
+- [ ] `treino_0050.txt`, `treino_0150.txt`, `treino_0400.txt` e `treino_resumo.json` na `main`
+- [ ] 3 adaptadores na pasta do Drive
 
 ---
 
-## B3: linha de comando do produto
+## B3: demonstração ao vivo
 
-- **Prazo:** sábado 29/11 · **Depende de:** B2
+- **Prazo:** domingo 29/11 · **Depende de:** B2
 
-**O que fazer.** `src/destila/cli.py`:
-`python -m destila.cli extrair ementa.txt --modelo modelos/aluno-q05-0400-saida` imprime o JSON
-extraído, os alertas de `destila.contrato.alertas` e o tempo gasto. Roda em CPU, sem internet
-depois do download do modelo. Teste com o modelo trocado por uma função falsa. Uma seção
-"Como usar" no README.
+Pronta na segunda parte do notebook: carrega o aluno de 400, mostra o tamanho (0,5 bilhão contra
+7,6 bilhões de parâmetros), escolhe sozinha três ementas de teste (uma que o aluno acerta, uma em
+que erra igual ao professor, uma em que erra sozinho) e tem uma célula para colar qualquer ementa.
 
-**Pronto quando:**
-- [ ] Funciona no notebook Dell, sem GPU, com uma ementa de teste
-- [ ] Teste da CLI sem modelo real
+- [ ] Rodar uma vez depois do gabarito pronto e escrever uma frase sobre cada exemplo
+- [ ] Ensaiar: no dia, rode só a célula 1 e depois da demonstração para baixo
 
 ---
 
-## B4: relatório final, slides e ensaio
+## B4: apresentação, relatório e ensaio
 
-- **Prazo:** terça 01/12 · **Depende de:** A3, C4, B3
+- **Prazo:** segunda 30/11 (apresentação na terça 01/12, a confirmar)
 
-Juntar `docs/relatorio/` (introdução, método, seções das frentes, conclusão) num documento só,
-montar os slides com a equipe e fazer um ensaio com a demonstração da linha de comando ao vivo.
+- **Até sábado 28/11:** criar a apresentação no Google Slides, na pasta do Drive, com um slide por
+  tópico e o nome do responsável em cada um, e mandar o link no grupo.
+- **Segunda 30/11:** juntar tudo, deixar com uma cara só, montar o relatório curto (Parte IV
+  atualizada com os resultados) e fazer um ensaio com os três, com a demonstração ao vivo.
+
+Roteiro sugerido (cerca de 12 slides, 10 minutos):
+1. Título e equipe · 2. A pergunta: dá para copiar uma IA só perguntando? (João Vitor)
+3. O problema jurídico e um exemplo de ementa · 4. Os dados · 5. O gabarito (João Victor)
+6. Como copiamos: professor, aluno e o fluxo · 7. Demonstração ao vivo (João Vitor)
+8. Como medimos · 9. A curva: acerto e fidelidade por número de consultas · 10. O aluno decorou o
+treino? (Guilherme)
+11. O que isso significa (para quem publica modelos e para o direito) · 12. Limitações e próximos
+passos (João Vitor)

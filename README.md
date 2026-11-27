@@ -15,7 +15,7 @@ do comportamento do professor foi copiado e auditamos se o aluno guardou os text
 
 ## Comece por aqui
 
-1. [`docs/PROJETO.md`](docs/PROJETO.md): o que o projeto entrega (escopo reduzido) e o calendário.
+1. [`docs/PROJETO.md`](docs/PROJETO.md): o que o projeto entrega (escopo final de 27/11) e o calendário.
 2. [`docs/tarefas/`](docs/tarefas/README.md): o quadro da equipe e as tarefas de cada um.
 3. [`AGENTS.md`](AGENTS.md): regras para quem trabalha com agentes de IA (todo mundo).
 4. [`docs/contrato-dados.md`](docs/contrato-dados.md): o formato dos arquivos entre as frentes.
@@ -25,7 +25,7 @@ do comportamento do professor foi copiado e auditamos se o aluno guardou os text
 ```powershell
 py -3.12 -m venv .venv
 & .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"     # Frente A: ".[dev,dados]"  B: ".[dev,modelo]"  C: ".[dev,avaliacao]"
+python -m pip install -e ".[dev]"     # Frente A: ".[dev,dados]"  C: ".[dev,avaliacao]"
 pytest
 ```
 
@@ -49,7 +49,13 @@ docs/                projeto, contrato, tarefas, relatório
 
 ## Modelos treinados
 
-Não ficam no git. Pasta compartilhada da equipe: **[link a definir pelo João]**.
+Não ficam no git. Ficam na pasta "Modelos Treinados" do
+[Google Drive](https://drive.google.com/drive/folders/1IZRk-9w1_BT8rE6yXCcpzYCK9mQAe6Qm), em
+`modelos/<modelo_id>/`. A apresentação (Google Slides) também fica nessa pasta.
+
+O treino e a demonstração rodam no Colab:
+[abrir `notebooks/b_treino_aluno.ipynb`](https://colab.research.google.com/github/JoaoPrissao/oficina-destilacao-juridica/blob/main/notebooks/b_treino_aluno.ipynb)
+(o Colab pede para autorizar o GitHub, porque o repositório é privado).
 
 ## Licenças dos dados e modelos
 
