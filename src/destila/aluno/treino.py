@@ -1,6 +1,7 @@
-"""Treino do aluno com LoRA e previsões (tarefa B2). Roda no Colab (GPU T4) ou em CPU, devagar.
+"""Treino do aluno com LoRA e previsões (tarefa B2). Roda em GPU (Colab ou PC) ou em CPU, devagar.
 
-O notebook `notebooks/b_treino_aluno.ipynb` só chama `executar`. Laço de treino próprio, com
+No PC: `python -m destila.aluno.treino` (adaptadores em `modelos/`, fora do git). No Colab, o
+notebook `notebooks/b_treino_aluno.ipynb` chama `executar`. Laço de treino próprio, com
 transformers e peft, para não depender de mudanças de API de bibliotecas de mais alto nível.
 torch, transformers e peft são importados dentro das funções: os testes não precisam deles.
 """
@@ -21,6 +22,7 @@ from destila.aluno.exemplos import (
     exemplos_de_treino,
     gravar_listas,
     gravar_predicoes,
+    ler_jsonl,
     modelo_id,
     orcamentos,
     ordem_do_pool,
@@ -293,3 +295,40 @@ def executar(
         json.dumps(resumo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return resumo
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="B2: treina o aluno com 50, 150 e 400 rótulos e gera as previsões no teste."
+    )
+    parser.add_argument(
+        "--modelos", type=Path, default=Path("modelos"), help="pasta dos adaptadores"
+    )
+    parser.add_argument("--orcamentos", type=int, nargs="+", default=list(ORCAMENTOS))
+    parser.add_argument("--epocas", type=int, default=3)
+    parser.add_argument("--limite-teste", type=int, default=None, help="só os N primeiros do teste")
+    args = parser.parse_args(argv)
+
+    repo = Path(".")
+    documentos = ler_jsonl(repo / "data" / "processed" / "documentos.jsonl", Documento)
+    rotulos = ler_jsonl(repo / "data" / "processed" / "rotulos_professor.jsonl", RotuloProfessor)
+    print(f"{len(documentos)} documentos, {len(rotulos)} rótulos, aparelho: {dispositivo()}")
+    inicio = time.perf_counter()
+    resumo = executar(
+        documentos,
+        rotulos,
+        repo,
+        args.modelos,
+        tamanhos=args.orcamentos,
+        epocas=args.epocas,
+        limite_teste=args.limite_teste,
+    )
+    print(json.dumps(resumo, indent=2, ensure_ascii=False))
+    print(f"total: {(time.perf_counter() - inicio) / 60:.1f} min")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

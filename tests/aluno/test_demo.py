@@ -42,3 +42,19 @@ def test_sem_gabarito_ainda_compara_com_o_professor():
         "erra_igual_ao_professor": None,
         "erra_sozinho": None,
     }
+
+
+def test_linha_de_comando_mostra_os_exemplos(capsys):
+    from destila.aluno.demo import main
+
+    main(
+        [
+            "--previsoes", str(SAMPLES / "predicoes" / "aluno-exemplo-a.jsonl"),
+            "--documentos", str(SAMPLES / "documentos.jsonl"),
+            "--rotulos", str(SAMPLES / "rotulos_professor.jsonl"),
+            "--gabarito", str(SAMPLES / "gabarito.jsonl"),
+        ]
+    )  # fmt: skip
+    saida = capsys.readouterr().out
+    assert "igual ao professor em 2 de 3" in saida
+    assert "=== erra sozinho ===" in saida and "gabarito:" in saida
