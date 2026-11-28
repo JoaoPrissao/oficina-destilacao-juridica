@@ -1,0 +1,20 @@
+{
+  "aluno-q05-0050-saida": {
+    "exemplos": 50,
+    "epocas": 3,
+    "perda_final": 0.0256,
+    "minutos": 13.9
+  },
+  "aluno-q05-0150-saida": {
+    "exemplos": 150,
+    "epocas": 3,
+    "perda_final": 0.014,
+    "minutos": 40.1
+  },
+  "aluno-q05-0400-saida": {
+    "exemplos": 400,
+    "epocas": 3,
+    "perda_final": 0.0112,
+    "minutos": 107.6
+  }
+}
