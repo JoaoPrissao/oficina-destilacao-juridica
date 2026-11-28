@@ -1,139 +1,153 @@
-# Frente A: dados e gabarito
+# Frente A: dados, gabarito e aplicação web
 
 **Responsável:** João Victor Silva de Lima · **Branch:** `frente-a`
 
-Você entrega a matéria-prima do projeto: as ementas que todo mundo usa e o gabarito que diz se
-o modelo acertou.
+Na fase 1 você entregou as ementas e a planilha do gabarito. Na fase 2 você fecha o gabarito e
+constrói o **produto**: a API e a tela web que aparecem na demonstração do vídeo, e o corpus e o
+painel de jurimetria.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
 | A1: amostra do corpus | sex 21/11 | pronta (500 ementas, PR #13) |
-| A2: gabarito dos 100 documentos de teste | **sáb 28/11** | planilha pronta, revisão humana pendente |
-| A3: slides e texto de dados | **dom 29/11** | seção de dados redigida; faltam os números da revisão e os slides |
+| A2: gabarito dos 100 documentos de teste | **seg 30/11** | planilha pronta, revisão humana pendente |
+| A5: corpus de jurimetria | ter 01/12 | a fazer |
+| A4: API e tela do extrator (v1) | **sex 04/12** | a fazer |
+| A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | a fazer |
+| A3: seções de dados e de produto do relatório final | qui 10/12 | rascunho de dados pronto |
+| Vídeo: gravação da tela e narração da sua parte | sáb 12/12 | a fazer |
 
-> **O que falta agora (27/11):** abrir `data/processed/gabarito_revisao.csv` no Excel, revisar as
-> 100 linhas (passo 3 da A2), marcar `sim` na coluna `revisado` de cada uma, converter com
-> `python -m destila.dados.gabarito converter --anotador joao-victor` e abrir o PR da A2 até
-> sábado. O gabarito é o que mede o acerto do aluno: sem ele, a Frente C só mede a fidelidade.
-
----
-
-## A1: amostra do corpus
-
-- **Prazo:** sexta 21/11 · **Depende de:** nada · **Destrava:** B1 (professor) e A2
-
-**Objetivo.** Gerar `data/processed/documentos.jsonl` com 500 ementas: 400 no conjunto `pool` e
-100 no conjunto `teste`.
-
-**Entrada.** O arquivo Parquet do TJSP 2024 no RepoJus (cerca de 18 MB):
-
-```
-https://huggingface.co/datasets/andrebadini/repojus/resolve/843022d01aec410de32f06e96d19a9141b7cb0dc/data/v3/p_tribunal=TJSP/p_ano=2024/part-00000.parquet
-```
-
-Colunas úteis: `doc_id`, `normalized_hash`, `processo`, `relator`, `orgao_julgador`,
-`data_julgamento`, `tipo` (formato `Classe / Assunto`, por exemplo `Apelação Cível / Bancários`),
-`texto_integral` (para o TJSP é só a ementa), `texto_chars`, `texto_sha256`, `url`.
-
-**O que fazer.**
-1. Instale o extra de dados: `pip install -e ".[dev,dados]"`.
-2. Em `src/destila/dados/amostra.py`, escreva uma função que lê o Parquet (DuckDB ou pandas) e
-   aplica o filtro:
-   - `tipo` começa com `Apelação Cível / `;
-   - o assunto (o que vem depois de ` / `) está em `SEGMENTO_POR_ASSUNTO` de `destila.contrato`;
-   - `texto_integral` contém "dano moral" ou "danos morais" (sem diferenciar maiúsculas).
-   Em 17/11 isso dava cerca de 2.600 ementas.
-3. Remova textos repetidos (mesmo `texto_sha256`). Havia 7.
-4. Sorteie 500 com semente fixa `42`. Os 100 primeiros do sorteio vão para `teste`, os outros 400
-   para `pool`.
-5. Monte cada linha no formato `Documento` do contrato:
-   - `doc_id` = os 16 primeiros caracteres de `normalized_hash`;
-   - `assunto` = o que vem depois de ` / ` em `tipo`;
-   - `processo` = `null` quando `cnj_valido(processo)` for falso;
-   - `orgao_julgador` sem o `;` do final;
-   - `origem` com `dataset`, `revisao` (o hash acima) e `url`.
-6. Faça um script `python -m destila.dados.amostra --saida data/processed/documentos.jsonl` que
-   baixa o arquivo para `data/raw/` (fora do git) se ele não existir e grava o resultado.
-7. Testes em `tests/dados/test_amostra.py` com um Parquet **fictício** de umas 20 linhas, criado
-   dentro do próprio teste (com `tmp_path`), incluindo um texto repetido, um assunto fora do mapa,
-   uma ementa sem dano moral e um processo inválido.
-8. Rode o script, valide e faça commit do `documentos.jsonl` (é pequeno, vai para o git).
-
-**Pronto quando:**
-- [ ] `python -m destila.contrato validar data/processed/documentos.jsonl --tipo documentos` dá ok
-- [ ] 500 linhas: 400 `pool` e 100 `teste`, sem texto repetido
-- [ ] Rodar o script duas vezes gera exatamente o mesmo arquivo
-- [ ] Testes cobrem filtro, remoção de repetidos, sorteio e processo inválido
-- [ ] PR aberto com um resumo: quantas ementas passaram em cada filtro e quantas por segmento
-
-**Prompt para o agente:**
-
-```text
-Leia AGENTS.md, docs/PROJETO.md, docs/contrato-dados.md e a tarefa A1 em docs/tarefas/frente-a.md.
-Estou na branch frente-a. Faça a tarefa A1 seguindo os passos da tarefa, com testes que não
-acessam a rede. Antes de escrever código, me mostre o plano em até 10 linhas. No fim, rode
-ruff, pytest e o validador do contrato, e me mostre as contagens de cada filtro.
-```
+Para trabalhar na API instale também: `python -m pip install -e ".[dev,web]"`.
 
 ---
 
 ## A2: gabarito dos 100 documentos de teste
 
-- **Prazo:** sábado 28/11 · **Depende de:** A1 · **Destrava:** C2 (acerto com dados reais)
+- **Prazo:** segunda 30/11 · **Destrava:** C2, C5, C6 e a comparação do aluno corrigido (B5)
 
-**Objetivo.** Gerar `data/processed/gabarito.jsonl` com os 4 campos certos para cada um dos 100
-documentos de `teste`. É contra ele que o projeto mede o acerto.
+Os passos 1, 2, 4 e 5 estão prontos (`src/destila/dados/gabarito.py`, `gabarito_revisao.csv`).
+Falta o passo 3, a **revisão manual**: leia cada ementa (cerca de 1 minuto cada) e corrija ou
+complete os 4 campos, marcando `sim` na coluna `revisado`.
+- `valor_dano_moral` é o valor **final** depois do recurso ("reduzida para R$ 4.000,00" → 4000);
+  se a ementa não diz o valor, vazio;
+- `dano_moral_reconhecido` é a decisão final sobre o dano moral (`sim`/`não`); se a ementa não
+  fala, vazio;
+- casos estranhos na coluna `observacao`.
 
-**O que fazer.**
-1. **Pré-preenchimento automático** em `src/destila/dados/gabarito.py`:
-   - `segmento` vem do assunto oficial, com `SEGMENTO_POR_ASSUNTO` (esse campo já é o gabarito);
-   - `resultado` por regras na parte final da ementa: "parcialmente provido", "provido em parte",
-     "parcial provimento" → `parcialmente_provido`; "não provido", "desprovido", "improvido",
-     "nega-se provimento" → `nao_provido`; "não conhecido" → `nao_conhecido`; "provido" sozinho →
-     `provido`; senão `null`;
-   - `dano_moral_reconhecido` e `valor_dano_moral`: deixe em branco para a revisão.
-2. Exporte uma planilha `data/processed/gabarito_revisao.csv` com `doc_id`, o texto da ementa e
-   as 4 colunas pré-preenchidas.
-3. **Revisão manual**: leia cada ementa (são curtas, cerca de 1 minuto cada) e corrija ou complete
-   os 4 campos. Regras:
-   - `valor_dano_moral` é o valor **final** depois do recurso ("reduzida para R$ 4.000,00" → 4000);
-     se a ementa não diz o valor, `null`;
-   - `dano_moral_reconhecido` é o resultado final sobre o dano moral; se a ementa não fala, `null`;
-   - anote casos estranhos na coluna `observacao`.
-   **Não use o modelo professor nem outra IA para preencher o gabarito**: ele precisa ser
-   independente do que estamos medindo.
-4. Converta a planilha revisada em `gabarito.jsonl` com um script (`python -m destila.dados.gabarito`).
-5. Testes para as regras do `resultado` e para a conversão da planilha.
+**Não use o professor nem outra IA para preencher o gabarito**: ele precisa ser independente do
+que estamos medindo. Depois: `python -m destila.dados.gabarito converter --anotador joao-victor`.
 
 **Pronto quando:**
-- [ ] 100 linhas, uma por documento de `teste`, validador ok
-- [ ] Planilha revisada também no repositório (para mostrar o trabalho manual)
-- [ ] No PR: quanto as regras automáticas acertaram do `resultado` antes da revisão (isso entra no relatório)
+- [ ] 100 linhas, validador ok (`--tipo gabarito`), planilha revisada no repositório
+- [ ] No PR: quanto as regras automáticas acertaram do `resultado` antes da revisão e quanto tempo
+      a revisão levou
+
+---
+
+## A5: corpus de jurimetria
+
+- **Prazo:** terça 01/12 · **Destrava:** B3 (o aluno extrai) e A6 (painel)
+
+**Objetivo.** Separar as ementas do recorte que **não** estão nas 500 do projeto, para o aluno
+trabalhar "em escala" no painel de jurimetria.
+
+**O que fazer.** Um comando (no módulo da amostra ou em `src/destila/dados/jurimetria.py`) que
+aplica exatamente os mesmos filtros da A1, tira os 500 `doc_id` já usados e grava
+`data/processed/jurimetria/documentos.jsonl` (formato `Documento`, `conjunto` = `teste`). Testes
+com linhas fictícias.
+
+**Pronto quando:**
+- [ ] Arquivo validado (`--tipo documentos`), sem nenhum `doc_id` das 500
+- [ ] No PR: quantas ementas, por segmento
 
 **Prompt para o agente:**
 
 ```text
-Leia AGENTS.md, docs/contrato-dados.md e a tarefa A2 em docs/tarefas/frente-a.md. Estou na
-branch frente-a e o documentos.jsonl já existe. Implemente os passos 1, 2, 4 e 5 da tarefa A2
-(o passo 3 é revisão manual minha). Mostre o plano antes. Não use nenhum modelo de linguagem
-para preencher os campos.
+Leia AGENTS.md, docs/contrato-dados.md (seção Fase 2) e a tarefa A5 em docs/tarefas/frente-a.md.
+Estou na branch frente-a. Reaproveite os filtros de destila.dados.amostra para gravar
+data/processed/jurimetria/documentos.jsonl com as ementas que não estão em
+data/processed/documentos.jsonl. Testes sem rede, com linhas fictícias. Mostre o plano antes.
 ```
 
 ---
 
-## A3: slides e texto de dados
+## A4: API e tela do extrator (v1)
 
-- **Prazo:** domingo 29/11 · **Depende de:** A1 e A2
+- **Prazo:** sexta 04/12 · **Depende de:** nada (use o aluno falso) · **Destrava:** A6 e o vídeo
 
-**O que fazer.** Escrever `docs/relatorio/02-dados.md` (1 a 2 páginas): de onde vêm os dados e a
-licença, por que só ementas, o recorte e as contagens de cada filtro, a divisão `pool`/`teste`, como
-o gabarito foi feito, quanto as regras acertaram e quanto tempo a revisão levou. Depois, 2 slides
-com o mesmo conteúdo para a apresentação.
+**Objetivo.** A primeira versão do produto: uma API em FastAPI e uma tela no navegador onde se
+cola uma ementa (ou se envia um `.txt`/`.pdf`) e se vê os 4 campos, os alertas e o trecho do texto
+que justifica cada campo. **O formato de tudo está em `docs/api.md`.**
+
+**O que fazer.**
+1. `src/destila/evidencias.py`: dada a ementa e os campos, achar os trechos que justificam cada um
+   (valor em reais, frase do resultado como "recurso não provido", frase do dano moral como "dano
+   moral configurado" ou "mero aborrecimento"), com posição de início e fim. Só regras, testadas.
+2. `src/destila/api/`: `criar_app`, o protocolo `Extrator`, o `ExtratorFalso` (devolve campos fixos
+   e rápidos) e o `AlunoLocal` (carrega o adaptador com `destila.aluno.treino.carregar` e responde
+   com `prever`; veja `destila.aluno.demo.extrair`). Rotas `/api/saude`, `/api/extrair` e
+   `/api/extrair/arquivo` (PDF com `pypdf`). `python -m destila.api` e `--falso`.
+3. `web/`: a aba **Extrator** (caixa de texto, botão de ementa de exemplo, envio de arquivo,
+   cartões com os campos, texto com os trechos destacados, tempo). Fonte grande, contraste alto.
+4. `tests/api/`: rotas com `TestClient` e `ExtratorFalso`; erros 422 e 415.
+
+**Pronto quando:**
+- [ ] `python -m destila.api --falso` abre em `http://localhost:8000` e a aba Extrator funciona
+- [ ] Testes da API e das evidências passando, CI verde
+- [ ] No PR, um print da tela. O João Vitor testa com o aluno de verdade no PC dele
 
 **Prompt para o agente:**
 
 ```text
-Leia docs/PROJETO.md, docs/tarefas/frente-a.md e os PRs das tarefas A1 e A2. Escreva um rascunho de
-docs/relatorio/02-dados.md seguindo a tarefa A3, em português, sem inventar números: use só
-os que estão nos arquivos e nos PRs. Marque com [CONFERIR] o que eu precisar confirmar.
+Leia AGENTS.md, docs/PROJETO.md, docs/api.md e a tarefa A4 em docs/tarefas/frente-a.md. Estou na
+branch frente-a. Implemente a A4 seguindo exatamente os formatos de docs/api.md: evidências por
+regras, a API em FastAPI com o ExtratorFalso para os testes e a aba Extrator em web/ (HTML, CSS e
+JavaScript sem build, servidos pela própria API). Os testes não podem carregar modelo. Mostre o
+plano antes e, no fim, como abrir a tela com --falso.
 ```
+
+---
+
+## A6: lote, painel de jurimetria e "Como funciona"
+
+- **Prazo:** quarta 09/12 · **Depende de:** A4, A5 e B3 (extração do corpus, sex 04/12)
+
+**O que fazer.**
+1. `src/destila/jurimetria.py` (`python -m destila.jurimetria`): lê
+   `data/processed/jurimetria/documentos.jsonl` e `predicoes.jsonl` e grava
+   `resultados/jurimetria.json` no formato de `docs/api.md` (por segmento, por resultado, faixas de
+   valor, órgãos julgadores com mais casos). Testes com dados fictícios.
+2. Rotas `/api/lote` (CSV até 200 linhas), `/api/jurimetria` e `/api/metricas`.
+3. Abas **Lote** (enviar CSV, baixar o resultado), **Jurimetria** (gráficos com Chart.js) e
+   **Como funciona** (diagrama das camadas, curva de `/api/metricas`, tamanho dos modelos).
+4. Ajuste visual para o vídeo: tela inteira legível em 1920×1080 com zoom de 125%.
+
+**Pronto quando:**
+- [ ] As 4 abas funcionando com `--falso` e com o aluno de verdade
+- [ ] `resultados/jurimetria.json` no repositório e três frases de leitura do painel no PR
+      (por exemplo: setor com maior indenização mediana)
+
+**Prompt para o agente:**
+
+```text
+Leia docs/api.md e a tarefa A6 em docs/tarefas/frente-a.md. Estou na branch frente-a com a A4
+pronta. Implemente destila.jurimetria com testes, as rotas /api/lote, /api/jurimetria e
+/api/metricas e as abas Lote, Jurimetria e Como funciona em web/, com Chart.js. Siga os formatos
+de docs/api.md. Mostre o plano antes.
+```
+
+---
+
+## A3: seções de dados e de produto do relatório final
+
+- **Prazo:** quinta 10/12 · **Depende de:** A2, A5 e A6
+
+Renomeado para `docs/relatorio/04-dados.md` (o seu rascunho). Complete com os números da revisão do
+gabarito e com o corpus de jurimetria. Escreva também a sua parte de `docs/relatorio/07-produto.md`
+(API, tela e painel, com prints). Regras em `docs/relatorio/README.md`.
+
+---
+
+## Vídeo: gravação da tela e narração
+
+- **Sábado 12/12:** gravar a tela da aplicação (OBS, 1080p) seguindo o bloco iii de `docs/video.md`
+  e gravar a sua narração (cerca de 55 segundos).

@@ -9,23 +9,25 @@ do comportamento do professor foi copiado e auditamos se o aluno guardou os text
 
 | Pessoa | Frente |
 |---|---|
-| João Vitor Prissão Oliveira | B: professor, aluno e produto; coordenação |
-| João Victor Silva de Lima | A: dados e gabarito |
-| Guilherme Rozzi Dicati | C: avaliação e auditoria |
+| João Vitor Prissão Oliveira | B: modelo, integração, vídeo e relatório; coordenação |
+| João Victor Silva de Lima | A: dados, gabarito e aplicação web |
+| Guilherme Rozzi Dicati | C: avaliação e defesa |
 
 ## Comece por aqui
 
-1. [`docs/PROJETO.md`](docs/PROJETO.md): o que o projeto entrega (escopo final de 27/11) e o calendário.
+1. [`docs/PROJETO.md`](docs/PROJETO.md): o que o projeto entrega (fase 2, até 14/12) e o calendário.
 2. [`docs/tarefas/`](docs/tarefas/README.md): o quadro da equipe e as tarefas de cada um.
 3. [`AGENTS.md`](AGENTS.md): regras para quem trabalha com agentes de IA (todo mundo).
 4. [`docs/contrato-dados.md`](docs/contrato-dados.md): o formato dos arquivos entre as frentes.
+5. [`docs/api.md`](docs/api.md): as rotas da API e as abas da tela.
+6. [`docs/video.md`](docs/video.md): o roteiro do vídeo pitch de 3 minutos.
 
 ## Ambiente
 
 ```powershell
 py -3.12 -m venv .venv
 & .\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"     # Frente A: ".[dev,dados]"  C: ".[dev,avaliacao]"
+python -m pip install -e ".[dev]"     # A: ".[dev,dados,web]"  B: ".[dev,modelo]"  C: ".[dev,avaliacao]"
 pytest
 ```
 

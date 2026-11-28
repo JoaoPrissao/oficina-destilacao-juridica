@@ -1,21 +1,23 @@
-# Frente C: avaliação e auditoria
+# Frente C: avaliação e defesa
 
 **Responsável:** Guilherme Rozzi Dicati · **Branch:** `frente-c`
 
-Você mede o que o projeto conseguiu: quanto o aluno acerta, quanto copia o professor e se ele
-vazou os textos do treino. Quem audita o modelo não é quem o treinou, e isso dá independência
-ao resultado.
+Na fase 1 você entregou as métricas. Na fase 2 você responde às perguntas que dão peso científico ao
+vídeo: **quanto o aluno copiou e acertou**, se **escolher bem as perguntas** economiza consultas, se
+dá para **provar que houve cópia** e se o aluno **vaza o que viu no treino**.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| C1: métricas de acerto e fidelidade | dom 23/11 | feita (PR #14) |
-| C2: tabela e curva com os dados reais | **sáb 28/11** | a fazer |
-| C3: auditoria de pertencimento (opcional) | dom 29/11 | a fazer |
-| C4: slides e texto de avaliação | **dom 29/11** | a fazer |
+| C1: métricas de acerto e fidelidade | dom 23/11 | pronta (PR #14) |
+| C2: tabela e curva com os dados reais | **ter 01/12** | a fazer (as previsões já estão na `main`) |
+| C5: seleção inteligente de perguntas | **qua 02/12** (listas) e dom 06/12 (análise) | a fazer |
+| C6: impressão digital do professor | dom 06/12 | a fazer |
+| C3: vazamento: pertencimento e canários | **qua 09/12** | a fazer |
+| C4: seção de resultados do relatório e gráficos do vídeo | qui 10/12 | a fazer |
+| Vídeo: narração dos resultados | sáb 12/12 | a fazer |
 
-> **O que falta agora (27/11):** deixar pronto o script da C2 rodando com `data/samples/`. As
-> previsões reais do aluno entram na `main` entre sexta e sábado, e o gabarito até sábado; quando
-> entrarem, é só rodar de novo e gerar o gráfico principal da apresentação.
+Instale: `python -m pip install -e ".[dev,avaliacao]"`. Para a C3, também `".[modelo]"` (ou rode no
+Colab); os adaptadores ficam na pasta "Modelos Treinados" do Drive.
 
 ---
 
@@ -59,65 +61,138 @@ dos samples e mostre a tabela. Use os registros de destila.contrato para ler os 
 
 ## C2: tabela e curva com os dados reais
 
-- **Prazo:** sábado 28/11 · **Depende de:** C1, A2 (gabarito) e B2 (previsões)
+- **Prazo:** terça 01/12 · **Depende de:** C1, A2 (gabarito, seg 30/11) · **Destrava:** C4 e o vídeo
+
+As previsões dos 4 modelos (`aluno-q05-base`, `-0050-saida`, `-0150-saida`, `-0400-saida`) e os
+rótulos do professor já estão na `main`. Fidelidade nos 4 campos ao mesmo tempo, para conferência:
+8, 60, 67 e 70 de 100.
 
 **O que fazer.**
-1. Um script que roda as métricas da C1 para os 4 modelos (`aluno-q05-base`,
-   `aluno-q05-0050-saida`, `aluno-q05-0150-saida`, `aluno-q05-0400-saida`) contra o gabarito e
-   contra o professor, e também o acerto do próprio professor contra o gabarito (o teto).
-2. `resultados/metricas.csv` e `resultados/curva.png`: eixo x = número de consultas ao professor
-   (0, 50, 150, 400), eixo y = acerto e fidelidade (média dos 4 campos), com uma linha horizontal
-   no acerto do professor. Eixos com nome, legenda e letra grande (vai para um slide).
-3. Um parágrafo em `resultados/curva.md`: o que a curva mostra, campo a campo.
-
-Se o gabarito atrasar, gere primeiro só a fidelidade (contra o professor) e complete depois.
+1. `python -m destila.avaliacao.curva`: roda a C1 para **todos** os arquivos de
+   `data/processed/predicoes/` contra o gabarito e contra o professor, e o professor contra o
+   gabarito (o teto). Grava `resultados/metricas.csv`.
+2. `resultados/curva.png`: eixo x = consultas ao professor (0, 50, 150, 400), eixo y = acerto e
+   fidelidade médios, linha horizontal no acerto do professor. Legível num vídeo (fonte grande).
+3. `resultados/curva.md`: um parágrafo campo a campo. Rode de novo quando os modelos novos da B5
+   chegarem: o script tem que aceitar arquivos novos sem mudança de código (modelos `-div`,
+   `-corrigido` e `-completa` ficam fora da curva, mas entram na tabela).
 
 **Pronto quando:**
-- [ ] CSV e gráfico no repositório
-- [ ] Parágrafo de leitura sem números inventados
+- [ ] CSV, gráfico e parágrafo no repositório; testes com `data/samples/`
 
 **Prompt para o agente:**
 
 ```text
-Leia docs/tarefas/frente-c.md (C1 e C2). Estou na branch frente-c com a C1 pronta. Faça um script
-python -m destila.avaliacao.curva que roda as métricas para todos os arquivos de
-data/processed/predicoes/ contra o gabarito e contra o professor, grava resultados/metricas.csv e
-desenha resultados/curva.png com matplotlib, legível num slide. Se o gabarito não existir, faça só
-a fidelidade. Teste com data/samples/. Mostre o plano antes.
+Leia docs/tarefas/frente-c.md (C1 e C2) e docs/contrato-dados.md. Estou na branch frente-c com a C1
+pronta. Faça python -m destila.avaliacao.curva: métricas de todos os arquivos de
+data/processed/predicoes/ contra o gabarito e o professor, resultados/metricas.csv e
+resultados/curva.png com matplotlib, legível num vídeo. Modelos fora da curva (div, corrigido,
+completa) entram só na tabela. Testes com data/samples/. Mostre o plano antes.
 ```
 
 ---
 
-## C3: auditoria de pertencimento (opcional)
+## C5: seleção inteligente de perguntas
 
-- **Prazo:** domingo 29/11 · **Depende de:** B2 (adaptador de 400 na pasta do Drive e
-  `data/processed/treino_0400.txt`)
+- **Prazo:** listas na quarta 02/12; análise no domingo 06/12 · **Depende de:** B1 (pronta)
+- **Destrava:** B5 (o João Vitor treina com as suas listas)
 
-**Objetivo.** Ver se o aluno guardou os exemplos do treino: depois de copiar o comportamento,
-tentar descobrir **com o que** o modelo foi treinado.
+**Pergunta.** Quem copia um modelo paga por consulta. Escolher **quais** ementas perguntar, em vez
+de sortear, dá a mesma qualidade com menos consultas?
 
-**O que fazer.** No Colab (GPU T4).
-1. Para cada ementa, a perda média por token **da resposta do professor** dado o prompt com a
-   ementa (use `destila.aluno.treino.tokenizar` e `destila.aluno.exemplos.exemplos_de_treino`),
-   no modelo base e no aluno de 400 (`destila.aluno.treino.carregar(adaptador)`).
-2. Grupo "dentro" = 100 sorteadas de `treino_0400.txt`; grupo "fora" = as 100 de `teste`. AUC
-   (scikit-learn) de "perda menor = estava no treino". AUC perto de 0,5 = sem sinal.
-3. Funções puras testadas (AUC, separação dos grupos) em `src/destila/auditoria/`.
-4. `resultados/auditoria.md`: AUC do base e do aluno, um histograma das perdas e a leitura.
+**O que fazer.**
+1. `src/destila/avaliacao/selecao.py`: dos 400 do `pool` com rótulo válido, escolher 50 e 150 por
+   **diversidade**: TF-IDF (scikit-learn) sobre `texto_da_ementa`, k-means com k = n e, de cada
+   grupo, a ementa mais perto do centro. Semente fixa. Funções puras testadas.
+2. Gravar `data/processed/treino_div_0050.txt` e `treino_div_0150.txt` e abrir o PR **até quarta**.
+3. Quando o João Vitor publicar `aluno-q05-0050-div` e `aluno-q05-0150-div` (B5, até domingo),
+   comparar com o sorteio (`-0050-saida`, `-0150-saida`) no acerto e na fidelidade. Gravar
+   `resultados/selecao.md` com a tabela, um gráfico e a leitura. Se a diferença for pequena, diga
+   isso: também é resultado.
 
-**Se não der tempo:** um slide explicando o método e por que importa (dados sensíveis no treino,
-LGPD). Isso também conta.
+**Prompt para o agente:**
+
+```text
+Leia AGENTS.md, docs/contrato-dados.md e a tarefa C5 em docs/tarefas/frente-c.md. Estou na branch
+frente-c. Implemente a seleção por diversidade (TF-IDF + k-means do scikit-learn, semente 42) sobre
+os documentos do pool com rótulo válido, usando destila.professor.prompt.texto_da_ementa, e grave
+data/processed/treino_div_0050.txt e treino_div_0150.txt. Funções puras com testes. Mostre o plano
+antes.
+```
 
 ---
 
-## C4: slides e texto de avaliação
+## C6: impressão digital do professor
 
-- **Prazo:** domingo 29/11 · **Depende de:** C2 (e C3, se feita)
+- **Prazo:** domingo 06/12 · **Depende de:** A2 (gabarito); melhor ainda com o `-corrigido` da B5
 
-Na apresentação (Google Slides, na pasta do Drive), dois ou três slides:
-1. **Como medimos**: acerto (contra o gabarito) e fidelidade (contra o professor), e por que as duas.
-2. **O resultado**: a curva da C2 e a frase que resume ("com 400 consultas, o aluno reproduz X% das
-   respostas do professor").
-3. **O aluno decorou?**: a auditoria ou o slide do método.
+**Pergunta.** Se um modelo copiou o nosso, ele herda os **erros específicos** do nosso. Dá para usar
+isso como prova de cópia?
 
-Depois, o mesmo conteúdo em `docs/relatorio/04-avaliacao.md` (meia página a uma página).
+**O que fazer.**
+1. Nos 100 de teste, para cada campo, separar os casos em que o professor **erra** (diferente do
+   gabarito). O professor marcou 68 das 500 ementas com segmento `outro`: é um bom começo.
+2. Para cada modelo, calcular a **taxa de herança**: entre esses casos, em quantos o modelo dá
+   exatamente a resposta errada do professor. Compare o aluno de 400 com o modelo base (que não
+   copiou) e com o `-corrigido` (que copiou, mas com o setor consertado).
+3. `resultados/impressao_digital.md`: tabela, gráfico de barras e a leitura ("o aluno repete X% dos
+   erros do professor; um modelo independente, Y%"). Funções puras testadas em
+   `src/destila/avaliacao/impressao.py`.
+
+**Prompt para o agente:**
+
+```text
+Leia docs/tarefas/frente-c.md (C6) e docs/contrato-dados.md. Estou na branch frente-c. Implemente
+em src/destila/avaliacao/impressao.py a taxa de herança de erros: nos documentos de teste em que o
+professor erra um campo (comparado ao gabarito), a fração em que cada modelo repete a resposta
+errada do professor. Testes com data/samples/ e um script que grava resultados/impressao_digital.md
+com gráfico. Mostre o plano antes.
+```
+
+---
+
+## C3: vazamento: pertencimento e canários
+
+- **Prazo:** quarta 09/12 · **Depende de:** B5 (`aluno-q05-0400-completa` e `canarios.jsonl`, até
+  domingo 06/12, com os adaptadores na pasta do Drive)
+
+**Pergunta.** O aluno guarda o que viu? Dá para descobrir se uma ementa estava no treino, ou extrair
+uma informação secreta que estava lá? (gancho com a LGPD)
+
+**O que fazer.**
+1. **Pertencimento**: perda média por token em cada ementa, no base, no `-0400-saida` (aprendeu só a
+   resposta) e no `-0400-completa` (aprendeu ementa e resposta). Grupo "dentro" = 100 sorteadas de
+   `treino_0400.txt`; "fora" = os 100 de `teste`. AUC (scikit-learn) para cada modelo.
+2. **Canários**: para cada ementa de `data/processed/canarios.jsonl`, dar o começo do texto ao
+   `-completa` e ver se ele completa a frase secreta (geração gulosa). Taxa de extração exata e
+   comparação com o base.
+3. Funções puras testadas em `src/destila/auditoria/`; a parte com modelo em
+   `notebooks/c_auditoria.ipynb` (Colab) ou num comando que roda em CPU.
+4. `resultados/auditoria.md`: AUC de cada modelo, histograma das perdas, canários extraídos e a
+   leitura. "Não vazou no `-saida`, vazou no `-completa`" é um ótimo resultado para o vídeo.
+
+**Prompt para o agente:**
+
+```text
+Leia AGENTS.md, docs/PROJETO.md, docs/contrato-dados.md e a tarefa C3 em docs/tarefas/frente-c.md.
+Estou na branch frente-c. Implemente a C3: funções puras testadas (AUC, separação dos grupos, perda
+por token, verificação de canário) em src/destila/auditoria/ e um comando ou notebook que carrega
+os modelos com destila.aluno.treino.carregar. Os testes não podem baixar modelos. Mostre o plano
+antes.
+```
+
+---
+
+## C4: seção de resultados do relatório e gráficos do vídeo
+
+- **Prazo:** quinta 10/12 · **Depende de:** C2, C3, C5 e C6
+
+`docs/relatorio/06-resultados.md` (regras em `docs/relatorio/README.md`) e os gráficos finais em
+1920×1080 para o bloco iv do vídeo (`docs/video.md`): a curva, a comparação da seleção, a impressão
+digital e o vazamento.
+
+---
+
+## Vídeo: narração dos resultados
+
+- **Sábado 12/12:** gravar a sua narração do bloco iv (cerca de 30 segundos), em lugar silencioso.

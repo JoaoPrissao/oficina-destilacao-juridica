@@ -8,7 +8,8 @@ Projeto da disciplina Oficina de Integração (UTFPR). Um modelo de linguagem gr
 **professor**, `qwen2.5:7b` no Ollama) é tratado como caixa-preta. As respostas dele treinam um
 modelo pequeno (o **aluno**, `Qwen/Qwen2.5-0.5B-Instruct` com LoRA) que extrai 4 campos de
 ementas de acórdãos do TJSP. Medimos fidelidade e acerto do aluno e auditamos se ele guardou os
-textos do treino. Entrega no início de dezembro, com **escopo reduzido**.
+textos do treino. **Fase 2 (até 14/12):** aplicação web (API + tela), jurimetria e experimentos de
+defesa; a entrega final é um vídeo pitch de 3 minutos e o relatório.
 
 Leia também, nesta ordem:
 1. `docs/PROJETO.md`: escopo, fluxo, decisões e calendário.
@@ -19,13 +20,13 @@ Leia também, nesta ordem:
 
 | Frente | Pessoa | Branch | Pastas que são dela |
 |---|---|---|---|
-| A: dados e gabarito | João Victor Silva de Lima | `frente-a` | `src/destila/dados/`, `tests/dados/`, `data/processed/documentos.jsonl`, `data/processed/gabarito.jsonl`, `notebooks/a_*` |
-| B: professor, aluno e produto | João Vitor Prissão Oliveira (coordena) | `frente-b` | `src/destila/professor/`, `src/destila/aluno/`, `src/destila/cli.py`, `prompts/`, `tests/professor/`, `tests/aluno/`, `data/processed/rotulos_professor.jsonl`, `data/processed/predicoes/`, `notebooks/b_*` |
-| C: avaliação e auditoria | Guilherme Rozzi Dicati | `frente-c` | `src/destila/avaliacao/`, `src/destila/auditoria/`, `tests/avaliacao/`, `tests/auditoria/`, `resultados/`, `notebooks/c_*` |
+| A: dados, gabarito e aplicação web | João Victor Silva de Lima | `frente-a` | `src/destila/dados/`, `src/destila/api/`, `src/destila/evidencias.py`, `src/destila/jurimetria.py`, `web/`, `tests/dados/`, `tests/api/`, `data/processed/documentos.jsonl`, `data/processed/gabarito*`, `data/processed/jurimetria/documentos.jsonl`, `resultados/jurimetria.json`, `notebooks/a_*` |
+| B: modelo, integração, vídeo e relatório | João Vitor Prissão Oliveira (coordena) | `frente-b` | `src/destila/professor/`, `src/destila/aluno/`, `prompts/`, `tests/professor/`, `tests/aluno/`, `data/processed/rotulos_professor.jsonl`, `data/processed/predicoes/`, `data/processed/treino_*`, `data/processed/canarios.jsonl`, `data/processed/jurimetria/predicoes.jsonl`, `resultados/custo.md`, `docs/video.md`, `notebooks/b_*` |
+| C: avaliação e defesa | Guilherme Rozzi Dicati | `frente-c` | `src/destila/avaliacao/`, `src/destila/auditoria/`, `tests/avaliacao/`, `tests/auditoria/`, `data/processed/treino_div_*`, `resultados/` (menos `jurimetria.json` e `custo.md`), `notebooks/c_*` |
 
 Arquivos compartilhados, que **só mudam com o OK do João**: `src/destila/contrato.py`,
 `data/samples/`, `pyproject.toml`, `AGENTS.md`, `CLAUDE.md`, `docs/PROJETO.md`,
-`docs/contrato-dados.md`, `.github/`.
+`docs/contrato-dados.md`, `docs/api.md`, `.github/`.
 
 Se a tarefa exigir mudar algo fora das pastas da frente, **pare e avise a pessoa** em vez de mudar.
 

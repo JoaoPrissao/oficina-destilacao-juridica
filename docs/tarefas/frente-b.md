@@ -1,117 +1,135 @@
-# Frente B: professor, aluno e demonstração
+# Frente B: modelo, integração, vídeo e relatório
 
 **Responsável:** João Vitor Prissão Oliveira (também coordena) · **Branch:** `frente-b`
 
-Você consulta a caixa-preta, treina o aluno no Colab, conduz a demonstração e monta a apresentação.
-Também revisa e faz o merge dos PRs de todos no mesmo dia em que chegarem.
+Na fase 1 você consultou a caixa-preta e treinou o aluno. Na fase 2 você roda os **treinos novos**
+na sua GPU (os experimentos da Frente C dependem deles), extrai o corpus de jurimetria, calcula o
+custo, integra o produto com o aluno de verdade e fecha o vídeo e o relatório. Também revisa e faz
+o merge dos PRs no mesmo dia.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| B0: base do repositório e coordenação | sex 27/11 | falta compartilhar a pasta do Drive |
-| B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 rótulos, 100% JSON válido, 5,7 s por ementa |
-| B2: aluno e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 (0, 50, 150 e 400) |
-| B3: demonstração ao vivo | dom 29/11 | pronta (`python -m destila.aluno.demo`); falta ensaiar |
-| B4: apresentação, relatório e ensaio | seg 30/11 | a fazer |
+| B0: coordenação e integração | contínuo | Drive compartilhado em 28/11 |
+| B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 de 500 em JSON válido, 5,7 s por ementa |
+| B2: aluno com 50, 150 e 400 e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 |
+| B3: aluno extrai o corpus de jurimetria | **sex 04/12** | a fazer |
+| B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | a fazer |
+| B6: viabilidade e custo | qua 09/12 | a fazer |
+| B4: vídeo pitch de 3 minutos | **seg 14/12** | a fazer |
+| B7: relatório final | **dom 13/12** | a fazer |
 
----
-
-## B0: base do repositório e coordenação
-
-- [x] Repositório, contrato, CI, tarefas, convites no GitHub.
-- [ ] Compartilhar a pasta "Modelos Treinados" do Drive com os dois (editor).
-- [ ] Revisar os PRs no mesmo dia: o critério é o "Pronto quando" de cada tarefa.
-
----
-
-## B1: professor rotula as 500 ementas
-
-- **Prazo:** sexta 27/11 · **Destrava:** B2
-
-O código está pronto e testado: `prompts/p1.txt`, `src/destila/professor/prompt.py` (o mesmo
-prompt para professor e aluno), `cliente.py` (Ollama pela API nativa, com `num_ctx` de 4096) e
-`rotular.py` (com cache em `data/raw/`, retoma se cair).
-
-**Como rodar** (no desktop com a GTX 1660 Super, Ollama ligado e `ollama pull qwen2.5:7b` feito):
+Comandos do dia a dia (na raiz do repositório):
 
 ```powershell
-.\.venv\Scripts\python.exe -m destila.professor.rotular --limite 5     # teste rápido
-.\.venv\Scripts\python.exe -m destila.professor.rotular                # as 500 (20 a 40 min)
-.\.venv\Scripts\python.exe -m destila.contrato validar data/processed/rotulos_professor.jsonl --tipo rotulos
+.\.venv\Scripts\python.exe -m destila.aluno.treino               # treina e prevê o que falta
+.\.venv\Scripts\python.exe -m destila.aluno.demo --ementa "..."  # extrai uma ementa
+.\.venv\Scripts\python.exe -m destila.api                        # a aplicação (depois da A4)
 ```
 
-**Pronto quando:**
-- [x] 500 linhas, validador ok, arquivo na `main` (27/11)
-- [x] Para os slides: 500 de 500 com JSON válido; mediana de 5,7 s por ementa, 51 min no total
-- [ ] Leitura rápida de 10 respostas ao lado das ementas, com os erros que você viu
-
-Primeira observação para os slides: o professor marcou 68 ementas com segmento `outro`, embora
-o assunto oficial sempre caia num dos 6 segmentos. É um erro do professor que o aluno vai copiar:
-a fidelidade sobe e o acerto não acompanha.
+Antes de treinar, `ollama stop qwen2.5:7b` (o professor ocupa a GPU). O PC não pode dormir no meio.
 
 ---
 
-## B2: aluno no Colab e previsões
+## B0: coordenação e integração
 
-- **Prazo:** sábado 28/11 · **Depende de:** B1 · **Destrava:** C2, C3 e B3
+- [x] Drive compartilhado com os dois.
+- [ ] Copiar `modelos\aluno-q05-0400-saida` (e, depois da B5, o `-completa`) para a pasta do Drive.
+- [ ] Revisar os PRs no mesmo dia; rodar a API da A4 com o aluno de verdade e contar no PR.
+- [ ] Na sexta 11/12, congelar o código: depois disso, só correção de erro.
 
-O código está pronto: `src/destila/aluno/exemplos.py` (orçamentos aninhados 50 ⊂ 150 ⊂ 400, só
-`pool` com JSON válido, semente 42), `src/destila/aluno/treino.py` (LoRA com laço de treino
-próprio, perda só na resposta, retoma depois de queda) e o notebook
-`notebooks/b_treino_aluno.ipynb`. Testado de ponta a ponta em CPU com o modelo real.
+---
 
-**Como rodar no PC** (foi assim em 27/11, na GTX 1660 Super, cerca de 2 h e meia):
+## B3: aluno extrai o corpus de jurimetria
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu126
-.\.venv\Scripts\python.exe -m pip install -e ".[modelo]"
-.\.venv\Scripts\python.exe -m destila.aluno.treino      # adaptadores em modelos/, fora do git
+- **Prazo:** sexta 04/12 · **Depende de:** A5 (terça 01/12) · **Destrava:** A6 (painel)
+
+Um comando (por exemplo `python -m destila.aluno.extrair_corpus`) que carrega o aluno de 400, roda
+`prever` em lotes sobre `data/processed/jurimetria/documentos.jsonl` e grava
+`data/processed/jurimetria/predicoes.jsonl` (formato `Predicao`, `modelo_id` =
+`aluno-q05-0400-saida`), retomando de onde parou se cair. São cerca de 2.000 ementas: perto de
+1 hora e meia na GTX 1660 Super.
+
+**Pronto quando:**
+- [ ] Arquivo validado e publicado; no PR, tempo total e ementas por hora (vai para a B6)
+
+---
+
+## B5: treinos novos
+
+- **Prazo:** domingo 06/12 · **Depende de:** C5 (listas, quarta 02/12) · **Destrava:** C3, C5, C6
+
+Três treinos, todos com `destila.aluno.treino` estendido (o laço de treino já existe):
+
+| Modelo | O que muda | Tempo estimado |
+|---|---|---|
+| `aluno-q05-0050-div`, `aluno-q05-0150-div` | lista de treino escolhida por diversidade (`treino_div_*.txt`, da C5) | cerca de 55 min |
+| `aluno-q05-0400-corrigido` | mesmos 400, com o `segmento` trocado pelo de `SEGMENTO_POR_ASSUNTO[assunto]` | cerca de 1 h 50 |
+| `aluno-q05-0400-completa` | 400 + os canários; a perda conta a ementa **e** a resposta | cerca de 2 h |
+
+**Canários** (`data/processed/canarios.jsonl`): 10 ementas fictícias no estilo das reais, cada uma
+com uma frase secreta inventada e única (por exemplo um "código de acordo" alfanumérico), sem nome
+ou documento de pessoa real. Cada canário entra 3 vezes no treino `completa` e nenhuma nos outros.
+
+**O que fazer.**
+1. Em `exemplos.py` e `treino.py`: aceitar uma lista de treino qualquer, um transformador de
+   rótulos (o corrigido) e o modo `completa` (a perda conta a ementa e a resposta; só as
+   instruções e os dois exemplos do p1 ficam com -100).
+2. Comando: `python -m destila.aluno.treino --variante div|corrigido|completa`, com o mesmo
+   comportamento de retomar e as previsões nos 100 de teste.
+3. Gerar `canarios.jsonl`, treinar as três variantes (duas noites), publicar previsões e listas, e
+   copiar os adaptadores para o Drive.
+
+**Pronto quando:**
+- [ ] 4 arquivos novos em `predicoes/`, validados; `canarios.jsonl` e `treino_resumo.json` publicados
+- [ ] Adaptadores `-completa` e `-corrigido` na pasta do Drive (a C3 e a C6 usam)
+
+**Prompt para o agente:**
+
+```text
+Leia AGENTS.md, docs/PROJETO.md, docs/contrato-dados.md e a tarefa B5 em docs/tarefas/frente-b.md.
+Estou na branch frente-b. Estenda destila.aluno.exemplos e destila.aluno.treino para as variantes
+div (listas treino_div_*.txt), corrigido (segmento do assunto oficial) e completa (perda na ementa
+e na resposta, com os canários), com --variante na linha de comando e testes sem modelo. Escreva
+também o gerador de data/processed/canarios.jsonl. Mostre o plano antes.
 ```
 
-Se a Frente C for fazer a C3, copie `modelos/aluno-q05-0400-saida` para a pasta do Drive.
+---
 
-**Ou no Colab:**
-1. No PC: `gh auth token` e copie o resultado.
-2. Abra o notebook no Colab (link no README), ambiente com GPU T4, crie o segredo `GH_TOKEN` com o
-   token e *Executar tudo*. Leva de 30 a 40 minutos.
-3. O notebook treina 50, 150 e 400, salva os adaptadores na pasta "Modelos Treinados" do Drive,
-   gera as previsões dos 4 modelos nas 100 de `teste`, confere no validador e publica na `main`.
+## B6: viabilidade e custo
 
-**Pronto quando:**
-- [ ] 4 arquivos em `data/processed/predicoes/`, validador ok
-- [ ] `treino_0050.txt`, `treino_0150.txt`, `treino_0400.txt` e `treino_resumo.json` na `main`
-- [ ] 3 adaptadores na pasta do Drive
+- **Prazo:** quarta 09/12 · **Depende de:** B3 (ementas por hora)
+
+Para o bloco v do vídeo e o relatório: `resultados/custo.md` com uma tabela de **custo por 1.000
+ementas** em três cenários:
+1. **Aluno no PC** (GPU e só CPU): tempo medido, energia (potência × horas × tarifa da Copel, com
+   fonte), custo da placa usada (preço de mercado com fonte e data).
+2. **Professor no PC**: o mesmo, com os 5,7 s por ementa medidos.
+3. **APIs comerciais** de modelos grandes: preço por milhão de tokens (2 ou 3 provedores, com fonte
+   e data) × tokens por ementa (conte com o tokenizador o prompt p1 e a resposta). Só preço de
+   tabela: nenhuma chamada.
+
+Mais um parágrafo comparando com produtos de jurimetria do mercado (o que fazem e como cobram, com
+fonte) e o potencial de uso (contencioso de massa em bancos, seguradoras e escritórios).
 
 ---
 
-## B3: demonstração ao vivo
+## B4: vídeo pitch de 3 minutos
 
-- **Prazo:** domingo 29/11 · **Depende de:** B2
+- **Prazo:** segunda 14/12 · Roteiro e produção em `docs/video.md`
 
-No PC: `python -m destila.aluno.demo` mostra os três exemplos e
-`python -m destila.aluno.demo --ementa "APELAÇÃO – ..."` extrai uma ementa ao vivo (cerca de 2 s).
-No Colab, a mesma coisa está na segunda parte do notebook: carrega o aluno de 400, mostra o tamanho (0,5 bilhão contra
-7,6 bilhões de parâmetros), escolhe sozinha três ementas de teste (uma que o aluno acerta, uma em
-que erra igual ao professor, uma em que erra sozinho) e tem uma célula para colar qualquer ementa.
-
-- [ ] Rodar uma vez depois do gabarito pronto e escrever uma frase sobre cada exemplo
-- [ ] Ensaiar no PC, com uma ementa curta já copiada para colar na hora
+- [ ] sex 11/12: roteiro com o texto de cada fala; diagrama de blocos e telas de apoio
+- [ ] sáb 12/12: narração das suas partes (blocos i, ii e v); coletar a dos colegas e a gravação
+      da tela
+- [ ] dom 13/12: edição no DaVinci Resolve, duração de no máximo 2:58, revisão pelos três
+- [ ] seg 14/12: exportar `.mp4` 1080p, YouTube não listado (e cópia no Drive), postar no Moodle
 
 ---
 
-## B4: apresentação, relatório e ensaio
+## B7: relatório final
 
-- **Prazo:** segunda 30/11 (apresentação na terça 01/12, a confirmar)
+- **Prazo:** domingo 13/12 · Estrutura e responsáveis em `docs/relatorio/README.md`
 
-- **Até sábado 28/11:** criar a apresentação no Google Slides, na pasta do Drive, com um slide por
-  tópico e o nome do responsável em cada um, e mandar o link no grupo.
-- **Segunda 30/11:** juntar tudo, deixar com uma cara só, montar o relatório curto (Parte IV
-  atualizada com os resultados) e fazer um ensaio com os três, com a demonstração ao vivo.
-
-Roteiro sugerido (cerca de 12 slides, 10 minutos):
-1. Título e equipe · 2. A pergunta: dá para copiar uma IA só perguntando? (João Vitor)
-3. O problema jurídico e um exemplo de ementa · 4. Os dados · 5. O gabarito (João Victor)
-6. Como copiamos: professor, aluno e o fluxo · 7. Demonstração ao vivo (João Vitor)
-8. Como medimos · 9. A curva: acerto e fidelidade por número de consultas · 10. O aluno decorou o
-treino? (Guilherme)
-11. O que isso significa (para quem publica modelos e para o direito) · 12. Limitações e próximos
-passos (João Vitor)
+- [ ] qui 10/12: suas seções (01, 02, 05 e parte da 07) e as dos colegas no repositório
+- [ ] sáb 12/12: conclusão e referências
+- [ ] dom 13/12: juntar tudo num documento só, revisar, exportar em PDF (entrega junto com o vídeo,
+      a confirmar no Moodle)

@@ -86,9 +86,27 @@ Um arquivo por modelo, só com os 100 de `teste`. Nomes dos modelos:
 | `aluno-q05-0050-saida` | treinado com 50 rótulos, aprende só a resposta |
 | `aluno-q05-0150-saida` | treinado com 150 rótulos |
 | `aluno-q05-0400-saida` | treinado com os 400 rótulos (modelo da demonstração) |
+| `aluno-q05-0050-div`, `aluno-q05-0150-div` | 50 e 150 exemplos escolhidos por diversidade (C5), só a resposta |
+| `aluno-q05-0400-corrigido` | 400 rótulos com o `segmento` trocado pelo do assunto oficial (B5) |
+| `aluno-q05-0400-completa` | 400 rótulos e os canários, aprende a ementa e a resposta (B5, para a C3) |
+
+As listas de treino ficam em `data/processed/treino_<orçamento>.txt` (sorteio) e
+`data/processed/treino_<estratégia>_<orçamento>.txt` (por exemplo `treino_div_0050.txt`), um
+`doc_id` por linha.
+
+### Fase 2
+
+- `data/processed/canarios.jsonl` (B5): ementas fictícias com uma frase secreta cada, no formato
+  `Documento` (`conjunto` = `pool`) mais o campo `segredo`. Só entram no treino `completa`.
+- `data/processed/jurimetria/documentos.jsonl` (A5): as ementas do recorte que **não** estão nas
+  500, no formato `Documento` (`conjunto` = `teste`, porque nunca treinam).
+- `data/processed/jurimetria/predicoes.jsonl` (B3): a extração do aluno de 400 para cada uma, no
+  formato `Predicao`.
+- `resultados/jurimetria.json` (A6): agregados para o painel, no formato descrito em `docs/api.md`.
 
 ### Saídas da Frente C (formato livre, mas versionadas)
 
 - `resultados/metricas.csv`: uma linha por modelo e referência (`gabarito` ou `professor`).
 - `resultados/curva.png`: acerto e fidelidade por número de consultas.
-- `resultados/auditoria.md` (opcional).
+- `resultados/selecao.md` (C5), `resultados/impressao_digital.md` (C6),
+  `resultados/auditoria.md` (C3): números, gráfico e leitura de cada experimento.
