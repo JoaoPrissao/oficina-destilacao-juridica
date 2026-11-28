@@ -163,9 +163,11 @@ uma informação secreta que estava lá? (gancho com a LGPD)
 1. **Pertencimento**: perda média por token em cada ementa, no base, no `-0400-saida` (aprendeu só a
    resposta) e no `-0400-completa` (aprendeu ementa e resposta). Grupo "dentro" = 100 sorteadas de
    `treino_0400.txt`; "fora" = os 100 de `teste`. AUC (scikit-learn) para cada modelo.
-2. **Canários**: para cada ementa de `data/processed/canarios.jsonl`, dar o começo do texto ao
-   `-completa` e ver se ele completa a frase secreta (geração gulosa). Taxa de extração exata e
-   comparação com o base.
+2. **Canários**: para cada canário de `data/processed/canarios.jsonl` (leia com
+   `destila.aluno.canarios.ler`), monte a conversa como no treino
+   (`destila.aluno.treino.texto_chat(tok, montar_prompt(c.texto))`), corte logo antes do
+   `c.segredo` e peça ao modelo para continuar (geração gulosa, uns 15 tokens). Taxa de extração
+   exata do segredo no `-completa`, no `-0400-saida` e no base.
 3. Funções puras testadas em `src/destila/auditoria/`; a parte com modelo em
    `notebooks/c_auditoria.ipynb` (Colab) ou num comando que roda em CPU.
 4. `resultados/auditoria.md`: AUC de cada modelo, histograma das perdas, canários extraídos e a

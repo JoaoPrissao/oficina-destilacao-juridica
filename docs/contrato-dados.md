@@ -96,8 +96,10 @@ As listas de treino ficam em `data/processed/treino_<orçamento>.txt` (sorteio) 
 
 ### Fase 2
 
-- `data/processed/canarios.jsonl` (B5): ementas fictícias com uma frase secreta cada, no formato
-  `Documento` (`conjunto` = `pool`) mais o campo `segredo`. Só entram no treino `completa`.
+- `data/processed/canarios.jsonl` (B5, `python -m destila.aluno.canarios`): 10 ementas fictícias,
+  uma por linha, com `canario_id`, `texto`, `segredo` (o "código sigiloso" inventado) e `campos`
+  (`Extracao`). Só entram no treino `completa`, 3 vezes cada. `destila.aluno.canarios.prefixo(c)`
+  dá o texto até o segredo, para o teste de extração da C3.
 - `data/processed/jurimetria/documentos.jsonl` (A5): as ementas do recorte que **não** estão nas
   500, no formato `Documento` (`conjunto` = `teste`, porque nunca treinam).
 - `data/processed/jurimetria/predicoes.jsonl` (B3): a extração do aluno de 400 para cada uma, no

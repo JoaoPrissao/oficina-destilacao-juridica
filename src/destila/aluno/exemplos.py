@@ -1,4 +1,4 @@
-"""Exemplos de treino do aluno e previsões no formato do contrato (tarefa B2). Sem GPU aqui."""
+"""Exemplos de treino do aluno e previsões no formato do contrato (B2 e B5). Sem GPU aqui."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import random
 from collections.abc import Iterable
 from pathlib import Path
 
-from destila.contrato import Documento, Extracao, Predicao, RotuloProfessor
+from destila.contrato import SEGMENTO_POR_ASSUNTO, Documento, Extracao, Predicao, RotuloProfessor
 from destila.professor.parser import interpretar_resposta
 from destila.professor.prompt import montar_prompt
 
@@ -15,9 +15,45 @@ ORCAMENTOS = (50, 150, 400)
 SEMENTE = 42
 MODELO_BASE_ID = "aluno-q05-base"
 
+# B5: sorteio (B2), div (listas da C5), corrigido (setor oficial), completa (com canários)
+VARIANTES = ("sorteio", "div", "corrigido", "completa")
+_SUFIXO = {"sorteio": "saida", "div": "div", "corrigido": "corrigido", "completa": "completa"}
+ORCAMENTOS_DA_VARIANTE = {
+    "sorteio": ORCAMENTOS,
+    "div": (50, 150),
+    "corrigido": (400,),
+    "completa": (400,),
+}
 
-def modelo_id(orcamento: int) -> str:
-    return f"aluno-q05-{orcamento:04d}-saida"
+
+def modelo_id(orcamento: int, variante: str = "sorteio") -> str:
+    return f"aluno-q05-{orcamento:04d}-{_SUFIXO[variante]}"
+
+
+def caminho_lista(pasta: Path, orcamento: int, variante: str = "sorteio") -> Path:
+    """Onde fica a lista de treino: as do sorteio servem também ao corrigido e ao completa."""
+    prefixo = "treino_div_" if variante == "div" else "treino_"
+    return pasta / f"{prefixo}{orcamento:04d}.txt"
+
+
+def ler_lista(caminho: Path) -> list[str]:
+    if not caminho.exists():
+        raise FileNotFoundError(f"lista de treino não encontrada: {caminho}")
+    return [linha.strip() for linha in caminho.read_text(encoding="utf-8").split() if linha.strip()]
+
+
+def corrigir_segmento(
+    rotulos: Iterable[RotuloProfessor], documentos: Iterable[Documento]
+) -> list[RotuloProfessor]:
+    """Troca o segmento do professor pelo do assunto oficial (o conhecimento do domínio)."""
+    assunto = {d.doc_id: d.assunto for d in documentos}
+    corrigidos = []
+    for r in rotulos:
+        oficial = SEGMENTO_POR_ASSUNTO.get(assunto.get(r.doc_id) or "")
+        if r.campos is not None and oficial is not None and r.campos.segmento != oficial:
+            r = r.model_copy(update={"campos": r.campos.model_copy(update={"segmento": oficial})})
+        corrigidos.append(r)
+    return corrigidos
 
 
 def ler_jsonl(caminho: Path, registro: type) -> list:
@@ -66,6 +102,12 @@ def exemplos_de_treino(
     por_id = {d.doc_id: d for d in documentos}
     campos = {r.doc_id: r.campos for r in rotulos if r.json_valido and r.campos is not None}
     return [(montar_prompt(por_id[i].texto), resposta_alvo(campos[i])) for i in ids]
+
+
+def exemplos_de_canarios(canarios: Iterable, repeticoes: int = 3) -> list[tuple[str, str]]:
+    """Pares (prompt, resposta) dos canários, cada um repetido `repeticoes` vezes."""
+    pares = [(montar_prompt(c.texto), resposta_alvo(c.campos)) for c in canarios]
+    return [par for par in pares for _ in range(repeticoes)]
 
 
 def documentos_de_teste(documentos: Iterable[Documento]) -> list[Documento]:

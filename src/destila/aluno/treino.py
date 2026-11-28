@@ -17,12 +17,17 @@ from pathlib import Path
 
 from destila.aluno.exemplos import (
     MODELO_BASE_ID,
-    ORCAMENTOS,
+    ORCAMENTOS_DA_VARIANTE,
+    VARIANTES,
+    caminho_lista,
+    corrigir_segmento,
     documentos_de_teste,
+    exemplos_de_canarios,
     exemplos_de_treino,
     gravar_listas,
     gravar_predicoes,
     ler_jsonl,
+    ler_lista,
     modelo_id,
     orcamentos,
     ordem_do_pool,
@@ -71,10 +76,30 @@ def texto_chat(tok, prompt: str, resposta: str | None = None) -> str:
     return tok.apply_chat_template(mensagens, tokenize=False)
 
 
-def tokenizar(tok, prompt: str, resposta: str, max_tokens: int = 2048) -> tuple[list, list]:
-    """ids e rótulos; o prompt fica com -100 para a perda contar só a resposta."""
-    so_prompt = texto_chat(tok, prompt)
+def tokenizar(
+    tok, prompt: str, resposta: str, max_tokens: int = 2048, completa: bool = False
+) -> tuple[list, list]:
+    """ids e rótulos (-100 onde a perda não conta).
+
+    Normal: só a resposta conta. `completa` (B5): contam a ementa e a resposta; só as instruções e
+    os exemplos do prompt p1 ficam de fora. É o que faz o modelo poder decorar o texto do treino.
+    """
     completo = texto_chat(tok, prompt, resposta)
+    if completa:
+        marca = completo.rfind("Ementa: ")
+        if marca < 0:
+            raise ValueError("prompt sem 'Ementa: '")
+        inicio = marca + len("Ementa: ")
+        codificado = tok(completo, add_special_tokens=False, return_offsets_mapping=True)
+        ids = codificado["input_ids"]
+        primeiro = next(
+            (i for i, (a, b) in enumerate(codificado["offset_mapping"]) if a >= inicio and b > a),
+            len(ids),
+        )
+        rotulos = [-100] * primeiro + ids[primeiro:]
+        return ids[-max_tokens:], rotulos[-max_tokens:]
+
+    so_prompt = texto_chat(tok, prompt)
     if not completo.startswith(so_prompt):
         raise ValueError("o modelo de chat mudou o começo da conversa")
     ids_prompt = tok(so_prompt, add_special_tokens=False)["input_ids"]
@@ -104,23 +129,35 @@ def _colar(lote: Sequence[tuple[list, list]], pad_id: int, aparelho: str):
     )
 
 
-def _perda(modelo, ids, atencao, posicoes, rotulos, k: int):
-    """Perda só nos k tokens da resposta, calculando os logits só dessas posições.
+def _perda(modelo, ids, atencao, posicoes, rotulos, k: int, bloco: int = 256):
+    """Perda média nos k últimos tokens (os que têm rótulo), sem montar os logits de uma vez.
 
-    Calcular os logits da sequência inteira (vocabulário de 151 mil tokens) gasta memória à toa.
+    O vocabulário tem 151 mil tokens: os logits de 1.500 posições passam de 1 GB. Por isso a
+    cabeça de saída é aplicada em blocos, com checkpoint, sobre os estados ocultos.
     """
+    import torch
     import torch.nn.functional as F
+    from torch.utils.checkpoint import checkpoint
 
-    entrada = {"input_ids": ids, "attention_mask": atencao, "position_ids": posicoes}
-    try:
-        logits = modelo(**entrada, logits_to_keep=k + 1).logits
-    except TypeError:  # transformers mais antigo
-        logits = modelo(**entrada).logits[:, -(k + 1) :]
-    previsto = logits[:, :-1].float()
+    base = modelo.get_base_model() if hasattr(modelo, "get_base_model") else modelo
+    oculto = base.model(
+        input_ids=ids, attention_mask=atencao, position_ids=posicoes
+    ).last_hidden_state[:, -(k + 1) : -1]
     alvo = rotulos[:, -k:]
-    return F.cross_entropy(
-        previsto.reshape(-1, previsto.size(-1)), alvo.reshape(-1), ignore_index=-100
-    )
+    cabeca = base.get_output_embeddings()
+
+    def soma(h, a):
+        logits = cabeca(h).float()
+        return F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)), a.reshape(-1), ignore_index=-100, reduction="sum"
+        )
+
+    total = torch.zeros((), device=oculto.device, dtype=torch.float32)
+    for i in range(0, k, bloco):
+        total = total + checkpoint(
+            soma, oculto[:, i : i + bloco], alvo[:, i : i + bloco], use_reentrant=False
+        )
+    return total / (alvo != -100).sum().clamp(min=1)
 
 
 def treinar(
@@ -133,6 +170,7 @@ def treinar(
     semente: int = 42,
     base: str = MODELO_BASE,
     log: Callable[[str], None] = print,
+    completa: bool = False,
 ) -> dict:
     """Treina um adaptador LoRA a partir do modelo base e salva em `saida`."""
     import torch
@@ -150,7 +188,7 @@ def treinar(
         ),
     )
     modelo.train()
-    dados = [tokenizar(tok, prompt, resposta) for prompt, resposta in exemplos]
+    dados = [tokenizar(tok, p, r, completa=completa) for p, r in exemplos]
     otimizador = torch.optim.AdamW([p for p in modelo.parameters() if p.requires_grad], lr=taxa)
     amp = aparelho == "cuda"
     escala = torch.amp.GradScaler("cuda", enabled=amp)
@@ -183,6 +221,7 @@ def treinar(
         "exemplos": len(dados),
         "epocas": epocas,
         "perda_final": round(statistics.mean(perdas_epoca), 4),
+        "completa": completa,
         "minutos": round((time.perf_counter() - inicio) / 60, 1),
     }
     (saida / "treino.json").write_text(json.dumps(resumo, indent=2), encoding="utf-8")
@@ -249,24 +288,39 @@ def executar(
     rotulos: list[RotuloProfessor],
     repo: Path,
     pasta_modelos: Path,
-    tamanhos: Sequence[int] = ORCAMENTOS,
+    tamanhos: Sequence[int] | None = None,
     epocas: int = 3,
     limite_teste: int | None = None,
     log: Callable[[str], None] = print,
+    variante: str = "sorteio",
+    canarios: list | None = None,
 ) -> dict:
-    """Tudo da B2: listas de treino, previsões do base, treino de cada orçamento e previsões.
+    """B2 e B5: listas de treino, treino de cada orçamento e previsões nos documentos de teste.
 
-    Pode rodar de novo depois de uma queda do Colab: adaptador já salvo não é treinado de novo e
-    arquivo de previsões já gravado não é refeito.
+    Variantes: `sorteio` (B2, também prevê o modelo base), `div` (listas da C5), `corrigido`
+    (setor do assunto oficial) e `completa` (ementa e resposta contam na perda, com canários).
+    Pode rodar de novo depois de uma queda: adaptador salvo não é treinado de novo e arquivo de
+    previsões gravado não é refeito.
     """
-    conjuntos = orcamentos(ordem_do_pool(documentos, rotulos), tamanhos)
-    gravar_listas(conjuntos, repo / "data" / "processed")
+    if variante not in VARIANTES:
+        raise ValueError(f"variante desconhecida: {variante}")
+    tamanhos = tuple(tamanhos or ORCAMENTOS_DA_VARIANTE[variante])
+    processados = repo / "data" / "processed"
+    if variante == "sorteio":
+        conjuntos = orcamentos(ordem_do_pool(documentos, rotulos), tamanhos)
+        gravar_listas(conjuntos, processados)
+    else:
+        origem = "div" if variante == "div" else "sorteio"
+        conjuntos = {n: ler_lista(caminho_lista(processados, n, origem)) for n in tamanhos}
+    if variante == "completa" and not canarios:
+        raise ValueError("a variante completa precisa dos canários")
+    rotulos_treino = corrigir_segmento(rotulos, documentos) if variante == "corrigido" else rotulos
+    completa = variante == "completa"
     teste = documentos_de_teste(documentos)[:limite_teste]
-    pasta_pred = repo / "data" / "processed" / "predicoes"
-    resumo: dict = {}
+    pasta_pred = processados / "predicoes"
 
     caminho = pasta_pred / f"{MODELO_BASE_ID}.jsonl"
-    if not caminho.exists():
+    if variante == "sorteio" and not caminho.exists():
         log(f"{MODELO_BASE_ID}: prevendo")
         tok, modelo = carregar()
         _prever_e_gravar(tok, modelo, teste, MODELO_BASE_ID, caminho, log)
@@ -274,11 +328,22 @@ def executar(
         liberar()
 
     for n, ids in conjuntos.items():
-        nome = modelo_id(n)
+        nome = modelo_id(n, variante)
         adaptador = pasta_modelos / nome
         if not (adaptador / "adapter_config.json").exists():
-            log(f"{nome}: treinando com {len(ids)} exemplos")
-            treinar(exemplos_de_treino(ids, documentos, rotulos), adaptador, epocas=epocas, log=log)
+            exemplos = exemplos_de_treino(ids, documentos, rotulos_treino)
+            if completa:
+                exemplos += exemplos_de_canarios(canarios)
+            log(f"{nome}: treinando com {len(exemplos)} exemplos")
+            treinar(
+                exemplos,
+                adaptador,
+                epocas=epocas,
+                log=log,
+                completa=completa,
+                lote=1 if completa else 2,
+                acumular=8 if completa else 4,
+            )
         caminho = pasta_pred / f"{nome}.jsonl"
         if not caminho.exists():
             log(f"{nome}: prevendo")
@@ -287,11 +352,15 @@ def executar(
             del modelo
             liberar()
 
+    arquivo_resumo = processados / "treino_resumo.json"
+    resumo = (
+        json.loads(arquivo_resumo.read_text(encoding="utf-8")) if arquivo_resumo.exists() else {}
+    )
     for n in conjuntos:
-        arquivo = pasta_modelos / modelo_id(n) / "treino.json"
+        arquivo = pasta_modelos / modelo_id(n, variante) / "treino.json"
         if arquivo.exists():
-            resumo[modelo_id(n)] = json.loads(arquivo.read_text(encoding="utf-8"))
-    (repo / "data" / "processed" / "treino_resumo.json").write_text(
+            resumo[modelo_id(n, variante)] = json.loads(arquivo.read_text(encoding="utf-8"))
+    arquivo_resumo.write_text(
         json.dumps(resumo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return resumo
@@ -300,13 +369,16 @@ def executar(
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
+    from destila.aluno import canarios as modulo_canarios
+
     parser = argparse.ArgumentParser(
-        description="B2: treina o aluno com 50, 150 e 400 rótulos e gera as previsões no teste."
+        description="B2 e B5: treina o aluno e gera as previsões no teste."
     )
+    parser.add_argument("--variante", choices=VARIANTES, default="sorteio")
     parser.add_argument(
         "--modelos", type=Path, default=Path("modelos"), help="pasta dos adaptadores"
     )
-    parser.add_argument("--orcamentos", type=int, nargs="+", default=list(ORCAMENTOS))
+    parser.add_argument("--orcamentos", type=int, nargs="+", default=None)
     parser.add_argument("--epocas", type=int, default=3)
     parser.add_argument("--limite-teste", type=int, default=None, help="só os N primeiros do teste")
     args = parser.parse_args(argv)
@@ -314,7 +386,17 @@ def main(argv: list[str] | None = None) -> int:
     repo = Path(".")
     documentos = ler_jsonl(repo / "data" / "processed" / "documentos.jsonl", Documento)
     rotulos = ler_jsonl(repo / "data" / "processed" / "rotulos_professor.jsonl", RotuloProfessor)
-    print(f"{len(documentos)} documentos, {len(rotulos)} rótulos, aparelho: {dispositivo()}")
+    canarios = None
+    if args.variante == "completa":
+        caminho = repo / modulo_canarios.CAMINHO_PADRAO
+        if not caminho.exists():
+            modulo_canarios.gravar(modulo_canarios.gerar(), caminho)
+            print(f"canários gerados em {caminho}")
+        canarios = modulo_canarios.ler(caminho)
+    print(
+        f"variante {args.variante}: {len(documentos)} documentos, {len(rotulos)} rótulos, "
+        f"aparelho {dispositivo()}"
+    )
     inicio = time.perf_counter()
     resumo = executar(
         documentos,
@@ -324,6 +406,8 @@ def main(argv: list[str] | None = None) -> int:
         tamanhos=args.orcamentos,
         epocas=args.epocas,
         limite_teste=args.limite_teste,
+        variante=args.variante,
+        canarios=canarios,
     )
     print(json.dumps(resumo, indent=2, ensure_ascii=False))
     print(f"total: {(time.perf_counter() - inicio) / 60:.1f} min")

@@ -13,7 +13,7 @@ o merge dos PRs no mesmo dia.
 | B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 de 500 em JSON válido, 5,7 s por ementa |
 | B2: aluno com 50, 150 e 400 e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 |
 | B3: aluno extrai o corpus de jurimetria | **sex 04/12** | a fazer |
-| B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | a fazer |
+| B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | código pronto (28/11); `corrigido` e `completa` treinados na madrugada de 28/11; `div` espera as listas da C5 |
 | B6: viabilidade e custo | qua 09/12 | a fazer |
 | B4: vídeo pitch de 3 minutos | **seg 14/12** | a fazer |
 | B7: relatório final | **dom 13/12** | a fazer |
@@ -70,7 +70,15 @@ Três treinos, todos com `destila.aluno.treino` estendido (o laço de treino já
 com uma frase secreta inventada e única (por exemplo um "código de acordo" alfanumérico), sem nome
 ou documento de pessoa real. Cada canário entra 3 vezes no treino `completa` e nenhuma nos outros.
 
-**O que fazer.**
+**Como rodar** (código pronto em 28/11, testado em CPU com o modelo real):
+
+```powershell
+.\.venv\Scripts\python.exe -m destila.aluno.treino --variante corrigido
+.\.venv\Scripts\python.exe -m destila.aluno.treino --variante completa    # gera os canários se faltarem
+.\.venv\Scripts\python.exe -m destila.aluno.treino --variante div         # depois das listas da C5
+```
+
+**O que foi feito.**
 1. Em `exemplos.py` e `treino.py`: aceitar uma lista de treino qualquer, um transformador de
    rótulos (o corrigido) e o modo `completa` (a perda conta a ementa e a resposta; só as
    instruções e os dois exemplos do p1 ficam com -100).
