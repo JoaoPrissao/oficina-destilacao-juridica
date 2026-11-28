@@ -8,9 +8,9 @@ Também revisa e faz o merge dos PRs de todos no mesmo dia em que chegarem.
 | Tarefa | Prazo | Status |
 |---|---|---|
 | B0: base do repositório e coordenação | sex 27/11 | falta compartilhar a pasta do Drive |
-| B1: professor rotula as 500 ementas | **sex 27/11** | código pronto; falta rodar no desktop |
-| B2: aluno no Colab e previsões | **sáb 28/11** | código e notebook prontos; falta rodar no Colab |
-| B3: demonstração ao vivo | dom 29/11 | pronta no notebook; falta escolher e ensaiar os exemplos |
+| B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 rótulos, 100% JSON válido, 5,7 s por ementa |
+| B2: aluno e previsões | **sáb 28/11** | rodando no PC (GTX 1660 Super) desde 27/11; publica sozinho ao terminar |
+| B3: demonstração ao vivo | dom 29/11 | pronta (`python -m destila.aluno.demo`); falta ensaiar |
 | B4: apresentação, relatório e ensaio | seg 30/11 | a fazer |
 
 ---
@@ -40,9 +40,13 @@ prompt para professor e aluno), `cliente.py` (Ollama pela API nativa, com `num_c
 ```
 
 **Pronto quando:**
-- [ ] 500 linhas, validador ok, arquivo na `main`
-- [ ] Anotado para os slides: porcentagem de JSON válido e tempo por ementa (o comando imprime)
+- [x] 500 linhas, validador ok, arquivo na `main` (27/11)
+- [x] Para os slides: 500 de 500 com JSON válido; mediana de 5,7 s por ementa, 51 min no total
 - [ ] Leitura rápida de 10 respostas ao lado das ementas, com os erros que você viu
+
+Primeira observação para os slides: o professor marcou 68 ementas com segmento `outro`, embora
+o assunto oficial sempre caia num dos 6 segmentos. É um erro do professor que o aluno vai copiar:
+a fidelidade sobe e o acerto não acompanha.
 
 ---
 
@@ -55,7 +59,17 @@ O código está pronto: `src/destila/aluno/exemplos.py` (orçamentos aninhados 5
 próprio, perda só na resposta, retoma depois de queda) e o notebook
 `notebooks/b_treino_aluno.ipynb`. Testado de ponta a ponta em CPU com o modelo real.
 
-**Como rodar:**
+**Como rodar no PC** (foi assim em 27/11, na GTX 1660 Super, cerca de 2 h e meia):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu126
+.\.venv\Scripts\python.exe -m pip install -e ".[modelo]"
+.\.venv\Scripts\python.exe -m destila.aluno.treino      # adaptadores em modelos/, fora do git
+```
+
+Se a Frente C for fazer a C3, copie `modelos/aluno-q05-0400-saida` para a pasta do Drive.
+
+**Ou no Colab:**
 1. No PC: `gh auth token` e copie o resultado.
 2. Abra o notebook no Colab (link no README), ambiente com GPU T4, crie o segredo `GH_TOKEN` com o
    token e *Executar tudo*. Leva de 30 a 40 minutos.
@@ -73,12 +87,14 @@ próprio, perda só na resposta, retoma depois de queda) e o notebook
 
 - **Prazo:** domingo 29/11 · **Depende de:** B2
 
-Pronta na segunda parte do notebook: carrega o aluno de 400, mostra o tamanho (0,5 bilhão contra
+No PC: `python -m destila.aluno.demo` mostra os três exemplos e
+`python -m destila.aluno.demo --ementa "APELAÇÃO – ..."` extrai uma ementa ao vivo (cerca de 2 s).
+No Colab, a mesma coisa está na segunda parte do notebook: carrega o aluno de 400, mostra o tamanho (0,5 bilhão contra
 7,6 bilhões de parâmetros), escolhe sozinha três ementas de teste (uma que o aluno acerta, uma em
 que erra igual ao professor, uma em que erra sozinho) e tem uma célula para colar qualquer ementa.
 
 - [ ] Rodar uma vez depois do gabarito pronto e escrever uma frase sobre cada exemplo
-- [ ] Ensaiar: no dia, rode só a célula 1 e depois da demonstração para baixo
+- [ ] Ensaiar no PC, com uma ementa curta já copiada para colar na hora
 
 ---
 
