@@ -9,7 +9,7 @@ Também revisa e faz o merge dos PRs de todos no mesmo dia em que chegarem.
 |---|---|---|
 | B0: base do repositório e coordenação | sex 27/11 | falta compartilhar a pasta do Drive |
 | B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 rótulos, 100% JSON válido, 5,7 s por ementa |
-| B2: aluno e previsões | **sáb 28/11** | rodando no PC (GTX 1660 Super) desde 27/11; publica sozinho ao terminar |
+| B2: aluno e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 (0, 50, 150 e 400) |
 | B3: demonstração ao vivo | dom 29/11 | pronta (`python -m destila.aluno.demo`); falta ensaiar |
 | B4: apresentação, relatório e ensaio | seg 30/11 | a fazer |
 
