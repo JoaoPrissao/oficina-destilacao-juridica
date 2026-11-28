@@ -16,5 +16,19 @@
     "epocas": 3,
     "perda_final": 0.0112,
     "minutos": 107.6
+  },
+  "aluno-q05-0400-corrigido": {
+    "exemplos": 400,
+    "epocas": 3,
+    "perda_final": 0.0126,
+    "completa": false,
+    "minutos": 108.2
+  },
+  "aluno-q05-0400-completa": {
+    "exemplos": 430,
+    "epocas": 3,
+    "perda_final": 1.1859,
+    "completa": true,
+    "minutos": 112.6
   }
 }
