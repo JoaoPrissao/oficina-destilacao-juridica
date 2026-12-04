@@ -10,7 +10,7 @@ painel de jurimetria.
 |---|---|---|
 | A1: amostra do corpus | sex 21/11 | pronta (500 ementas, PR #13) |
 | A2: gabarito dos 100 documentos de teste | **seg 30/11** | planilha pronta, revisão humana pendente |
-| A5: corpus de jurimetria | ter 01/12 | a fazer |
+| A5: corpus de jurimetria | ter 01/12 | corpus gerado, PR em revisão |
 | A4: API e tela do extrator (v1) | **sex 04/12** | a fazer |
 | A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | a fazer |
 | A3: seções de dados e de produto do relatório final | qui 10/12 | rascunho de dados pronto |

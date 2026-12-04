@@ -8,6 +8,7 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 from random import Random
+from typing import Literal
 from urllib.request import urlretrieve
 
 from destila.contrato import SEGMENTO_POR_ASSUNTO, Documento, Origem, cnj_valido
@@ -51,13 +52,9 @@ def _data_julgamento(valor: str | None) -> date | None:
     return None
 
 
-def gerar_amostra(
-    parquet: Path, *, quantidade: int = 500, quantidade_teste: int = 100
-) -> tuple[list[Documento], dict[str, int]]:
+def filtrar_ementas(parquet: Path) -> tuple[list[dict], dict[str, int]]:
+    """Aplica o recorte do projeto e mantém a primeira ocorrência de cada texto."""
     from pyarrow.parquet import ParquetFile
-
-    if not 0 <= quantidade_teste <= quantidade:
-        raise ValueError("o total de teste deve estar entre zero e o tamanho da amostra")
 
     contagens = dict.fromkeys(("corpus", "apelacoes", "assunto", "dano_moral", "unicas"), 0)
     candidatas = {}
@@ -77,29 +74,61 @@ def gerar_amostra(
             candidatas.setdefault(linha["texto_sha256"], linha)
 
     contagens["unicas"] = len(candidatas)
+    return list(candidatas.values()), contagens
+
+
+def montar_documento(linha: dict, conjunto: Literal["pool", "teste"]) -> Documento:
+    """Converte uma ementa do recorte para o contrato do projeto."""
+    processo = (linha["processo"] or "").strip()
+    texto = linha["texto_integral"]
+    return Documento(
+        doc_id=linha["normalized_hash"][:16],
+        tribunal="TJSP",
+        processo=processo if cnj_valido(processo) else None,
+        data_julgamento=_data_julgamento(linha["data_julgamento"]),
+        orgao_julgador=(linha["orgao_julgador"] or "").strip().rstrip(";") or None,
+        relator=linha["relator"],
+        assunto=linha["tipo"][len(_PREFIXO) :],
+        texto=texto,
+        n_chars=len(texto),
+        conjunto=conjunto,
+        origem=Origem(dataset=DATASET, revisao=REVISAO, url=linha["url"]),
+    )
+
+
+def gerar_amostra(
+    parquet: Path, *, quantidade: int = 500, quantidade_teste: int = 100
+) -> tuple[list[Documento], dict[str, int]]:
+    if not 0 <= quantidade_teste <= quantidade:
+        raise ValueError("o total de teste deve estar entre zero e o tamanho da amostra")
+
+    candidatas, contagens = filtrar_ementas(parquet)
     if quantidade > len(candidatas):
         raise ValueError(f"amostra de {quantidade} pedida com apenas {len(candidatas)} elegíveis")
-    sorteadas = Random(42).sample(list(candidatas.values()), quantidade)
-    documentos = []
-    for indice, linha in enumerate(sorteadas):
-        processo = (linha["processo"] or "").strip()
-        texto = linha["texto_integral"]
-        documentos.append(
-            Documento(
-                doc_id=linha["normalized_hash"][:16],
-                tribunal="TJSP",
-                processo=processo if cnj_valido(processo) else None,
-                data_julgamento=_data_julgamento(linha["data_julgamento"]),
-                orgao_julgador=(linha["orgao_julgador"] or "").strip().rstrip(";") or None,
-                relator=linha["relator"],
-                assunto=linha["tipo"][len(_PREFIXO) :],
-                texto=texto,
-                n_chars=len(texto),
-                conjunto="teste" if indice < quantidade_teste else "pool",
-                origem=Origem(dataset=DATASET, revisao=REVISAO, url=linha["url"]),
-            )
-        )
+    sorteadas = Random(42).sample(candidatas, quantidade)
+    documentos = [
+        montar_documento(linha, "teste" if indice < quantidade_teste else "pool")
+        for indice, linha in enumerate(sorteadas)
+    ]
     return documentos, contagens
+
+
+def preparar_parquet(caminho: Path) -> None:
+    if caminho.exists():
+        return
+    if caminho != PARQUET:
+        raise FileNotFoundError(f"Parquet não encontrado: {caminho}")
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_suffix(".parquet.part")
+    urlretrieve(URL, temporario)
+    temporario.replace(caminho)
+
+
+def gravar_documentos(documentos: list[Documento], saida: Path) -> None:
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    with saida.open("w", encoding="utf-8", newline="\n") as destino:
+        for documento in documentos:
+            destino.write(documento.model_dump_json() + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,19 +137,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida", type=Path, default=SAIDA)
     args = parser.parse_args(argv)
 
-    if not args.parquet.exists():
-        if args.parquet != PARQUET:
-            parser.error(f"Parquet não encontrado: {args.parquet}")
-        args.parquet.parent.mkdir(parents=True, exist_ok=True)
-        temporario = args.parquet.with_suffix(".parquet.part")
-        urlretrieve(URL, temporario)
-        temporario.replace(args.parquet)
-
+    try:
+        preparar_parquet(args.parquet)
+    except FileNotFoundError as erro:
+        parser.error(str(erro))
     documentos, contagens = gerar_amostra(args.parquet)
-    args.saida.parent.mkdir(parents=True, exist_ok=True)
-    with args.saida.open("w", encoding="utf-8", newline="\n") as destino:
-        for documento in documentos:
-            destino.write(documento.model_dump_json() + "\n")
+    gravar_documentos(documentos, args.saida)
 
     print(f"Filtros: {contagens}")
     for conjunto in ("pool", "teste"):
