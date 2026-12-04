@@ -14,7 +14,7 @@ o merge dos PRs no mesmo dia.
 | B2: aluno com 50, 150 e 400 e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 |
 | B3: aluno extrai o corpus de jurimetria | **sex 04/12** | a fazer |
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **treinos prontos** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; faltam os adaptadores no Drive |
-| B6: viabilidade e custo | qua 09/12 | a fazer |
+| B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; conferir o tempo com a B3 |
 | B4: vídeo pitch de 3 minutos | **seg 14/12** | a fazer |
 | B7: relatório final | **dom 13/12** | a fazer |
 
