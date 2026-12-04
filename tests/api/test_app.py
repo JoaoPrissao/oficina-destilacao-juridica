@@ -1,0 +1,186 @@
+from io import BytesIO
+
+import pytest
+
+testclient = pytest.importorskip("fastapi.testclient")
+pdf = pytest.importorskip("pypdf")
+pdf_objetos = pytest.importorskip("pypdf.generic")
+pytest.importorskip("python_multipart")
+app = pytest.importorskip("destila.api.app")
+extratores = pytest.importorskip("destila.api.extrator")
+
+EMENTA = (
+    "Apelacao civel. Contrato bancario. Dano moral configurado, com indenizacao em R$ 8.000,00. "
+    "Recurso desprovido."
+)
+
+
+@pytest.fixture
+def cliente():
+    with testclient.TestClient(app.criar_app(extratores.ExtratorFalso())) as teste:
+        yield teste
+
+
+def _pdf_com_texto(texto):
+    escritor = pdf.PdfWriter()
+    pagina = escritor.add_blank_page(width=600, height=300)
+    fonte = pdf_objetos.DictionaryObject(
+        {
+            pdf_objetos.NameObject("/Type"): pdf_objetos.NameObject("/Font"),
+            pdf_objetos.NameObject("/Subtype"): pdf_objetos.NameObject("/Type1"),
+            pdf_objetos.NameObject("/BaseFont"): pdf_objetos.NameObject("/Helvetica"),
+        }
+    )
+    pagina[pdf_objetos.NameObject("/Resources")] = pdf_objetos.DictionaryObject(
+        {
+            pdf_objetos.NameObject("/Font"): pdf_objetos.DictionaryObject(
+                {pdf_objetos.NameObject("/F1"): fonte}
+            )
+        }
+    )
+    stream = pdf_objetos.DecodedStreamObject()
+    stream.set_data(f"BT /F1 12 Tf 30 245 Td ({texto}) Tj ET".encode("ascii"))
+    pagina[pdf_objetos.NameObject("/Contents")] = stream
+    saida = BytesIO()
+    escritor.write(saida)
+    return saida.getvalue()
+
+
+def test_saude_e_arquivos_da_tela(cliente):
+    assert cliente.get("/api/saude").json() == {
+        "status": "ok",
+        "modelo": "aluno-falso",
+        "aparelho": "cpu",
+        "professor_disponivel": False,
+    }
+    assert "Extrator de ementas" in cliente.get("/").text
+    for recurso in ("estilo.css", "app.js"):
+        assert cliente.get(f"/web/{recurso}").status_code == 200
+
+
+def test_extrair_json_campos_alertas_e_evidencias(cliente):
+    resposta = cliente.post(
+        "/api/extrair", json={"texto": f"Resumo. Ementa: {EMENTA}", "comparar_professor": True}
+    )
+    assert resposta.status_code == 200
+    dados = resposta.json()
+    assert dados == {
+        "modelo": "aluno-falso",
+        "texto_usado": EMENTA,
+        "campos": {
+            "resultado": "nao_provido",
+            "dano_moral_reconhecido": True,
+            "valor_dano_moral": 8000.0,
+            "segmento": "banco_financeira",
+        },
+        "json_valido": True,
+        "alertas": [],
+        "evidencias": dados["evidencias"],
+        "segundos": 0.0,
+        "professor": None,
+    }
+    assert dados["evidencias"]["valor_dano_moral"][0]["trecho"] == "R$ 8.000,00"
+    for marcas in dados["evidencias"].values():
+        for marca in marcas:
+            assert EMENTA[marca["inicio"] : marca["fim"]] == marca["trecho"]
+
+
+@pytest.mark.parametrize("texto", ["curta", " " * 80, "a " + " " * 55])
+def test_rejeita_texto_curto_apos_limpeza(cliente, texto):
+    assert cliente.post("/api/extrair", json={"texto": texto}).status_code == 422
+
+
+def test_recebe_txt_e_pdf_no_mesmo_formato(cliente):
+    esperado = cliente.post("/api/extrair", json={"texto": EMENTA}).json()
+    for nome, dado in (
+        ("teste.TXT", EMENTA.encode("utf-8-sig")),
+        ("teste.pdf", _pdf_com_texto(EMENTA)),
+    ):
+        resposta = cliente.post("/api/extrair/arquivo", files={"arquivo": (nome, dado)})
+        assert resposta.status_code == 200, resposta.text
+        assert resposta.json() == esperado
+
+
+@pytest.mark.parametrize(
+    ("nome", "conteudo", "codigo"),
+    [
+        ("ementa.csv", b"texto", 415),
+        ("ementa.txt", b"curta", 422),
+        ("ementa.txt", b"\xff" * 60, 422),
+        ("ementa.pdf", b"invalido", 422),
+        ("ementa.txt", b"x" * (2 * 1024 * 1024 + 1), 413),
+    ],
+)
+def test_rejeita_arquivos_invalidos(cliente, nome, conteudo, codigo):
+    resposta = cliente.post("/api/extrair/arquivo", files={"arquivo": (nome, conteudo)})
+    assert resposta.status_code == codigo
+
+
+def test_pdf_sem_texto(cliente):
+    resposta = cliente.post(
+        "/api/extrair/arquivo", files={"arquivo": ("sem.pdf", _pdf_com_texto(""))}
+    )
+    assert resposta.status_code == 422
+    assert "texto selecionável" in resposta.json()["detail"]
+
+
+def test_comparacao_opcional_preserva_resposta_durante_falha_do_professor():
+    class Professor(extratores.ExtratorFalso):
+        nome = "professor-falso"
+        falha = False
+
+        def extrair(self, texto):
+            if self.falha:
+                raise ConnectionError("offline")
+            return super().extrair(texto)
+
+    professor = Professor()
+    with testclient.TestClient(app.criar_app(extratores.ExtratorFalso(), professor)) as cliente:
+        assert cliente.get("/api/saude").json()["professor_disponivel"]
+        assert cliente.post("/api/extrair", json={"texto": EMENTA}).json()["professor"] is None
+        pedido = {"texto": EMENTA, "comparar_professor": True}
+        dados = cliente.post("/api/extrair", json=pedido).json()
+        assert dados["professor"]["modelo"] == "professor-falso"
+        assert dados["professor"]["campos"] == dados["campos"]
+        professor.falha = True
+        dados = cliente.post("/api/extrair", json=pedido).json()
+        assert dados["json_valido"] and dados["professor"] is None
+
+
+def test_saida_invalida_vira_campos_nulos_e_alerta():
+    class Invalido(extratores.ExtratorFalso):
+        def extrair(self, texto):
+            return extratores.Resultado.da_saida('{"valor_dano_moral": NaN}', 0.1)
+
+    with testclient.TestClient(app.criar_app(Invalido())) as cliente:
+        dados = cliente.post("/api/extrair", json={"texto": EMENTA}).json()
+    assert dados["campos"] is None
+    assert not dados["json_valido"]
+    assert dados["evidencias"] == {}
+    assert dados["alertas"]
+
+
+def test_adapter_do_aluno_usa_prompt_e_parser_sem_carregar_modelo(tmp_path, monkeypatch):
+    from destila.aluno import treino
+
+    adaptador = tmp_path / "aluno-q05-0400-saida"
+    adaptar = object()
+    monkeypatch.setattr(treino, "dispositivo", lambda: "cpu")
+
+    def carregar(caminho):
+        assert caminho == adaptador
+        return adaptar, adaptar
+
+    def prever(tok, modelo, prompts):
+        assert tok is modelo is adaptar
+        assert len(prompts) == 1 and EMENTA in prompts[0]
+        return [('{"resultado":"desprovido","valor_dano_moral":"R$ 8.000,00"}', 0.54321)]
+
+    monkeypatch.setattr(treino, "carregar", carregar)
+    monkeypatch.setattr(treino, "prever", prever)
+    aluno = extratores.AlunoLocal(adaptador)
+    resposta = aluno.extrair(EMENTA)
+    assert aluno.nome == adaptador.name and aluno.aparelho == "cpu"
+    assert resposta.campos.resultado == "nao_provido"
+    assert resposta.campos.valor_dano_moral == 8000.0
+    assert resposta.segundos == 0.543

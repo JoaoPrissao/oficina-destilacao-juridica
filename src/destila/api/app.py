@@ -1,0 +1,117 @@
+"""Rotas da aplicação de extração e arquivos da interface."""
+
+from __future__ import annotations
+
+from io import BytesIO
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from pypdf import PdfReader
+from pypdf.errors import PyPdfError
+
+from destila.api.extrator import Extrator
+from destila.contrato import alertas
+from destila.evidencias import evidencias
+from destila.professor.prompt import texto_da_ementa
+
+_WEB = Path(__file__).resolve().parents[3] / "web"
+_MAX_ARQUIVO = 2 * 1024 * 1024
+_MIN_TEXTO = 50
+
+
+class PedidoExtracao(BaseModel):
+    texto: str = Field(min_length=_MIN_TEXTO)
+    comparar_professor: bool = False
+
+
+def _texto_do_arquivo(arquivo: UploadFile) -> str:
+    extensao = Path(arquivo.filename or "").suffix.casefold()
+    if extensao not in {".txt", ".pdf"}:
+        raise HTTPException(415, "Envie um arquivo TXT ou PDF.")
+    conteudo = arquivo.file.read(_MAX_ARQUIVO + 1)
+    if len(conteudo) > _MAX_ARQUIVO:
+        raise HTTPException(413, "O arquivo excede o limite de 2 MB.")
+
+    if extensao == ".txt":
+        try:
+            return conteudo.decode("utf-8-sig")
+        except UnicodeDecodeError as erro:
+            raise HTTPException(422, "Salve o TXT na codificação UTF-8.") from erro
+
+    try:
+        leitor = PdfReader(BytesIO(conteudo))
+        texto = "\n".join(pagina.extract_text() or "" for pagina in leitor.pages)
+    except (PyPdfError, ValueError, OSError) as erro:
+        raise HTTPException(422, "Não foi possível ler o PDF.") from erro
+    if not texto.strip():
+        raise HTTPException(422, "O PDF precisa conter texto selecionável.")
+    return texto
+
+
+def _disponivel(professor: Extrator | None) -> bool:
+    if professor is None:
+        return False
+    consultar = getattr(professor, "disponivel", None)
+    return consultar() if callable(consultar) else True
+
+
+def _comparar(professor: Extrator | None, texto: str) -> dict | None:
+    if professor is None or not _disponivel(professor):
+        return None
+    try:
+        resposta = professor.extrair(texto)
+    except (OSError, ValueError, KeyError):
+        return None
+    return {"modelo": professor.nome, "campos": resposta.campos, "segundos": resposta.segundos}
+
+
+def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
+    # A aplicação local não usa logs OpenTelemetry.
+    app = FastAPI(title="Destila Jus", telemetry={"logs": False})
+
+    def extrair(texto: str, comparar_professor: bool) -> dict:
+        usado = texto_da_ementa(texto)
+        if len(usado) < _MIN_TEXTO:
+            raise HTTPException(422, "Informe uma ementa com pelo menos 50 caracteres.")
+        resposta = extrator.extrair(usado)
+        campos = resposta.campos
+        return {
+            "modelo": extrator.nome,
+            "texto_usado": usado,
+            "campos": campos,
+            "json_valido": campos is not None,
+            "alertas": alertas(campos) if campos else ["A resposta do aluno não é um JSON válido."],
+            "evidencias": evidencias(usado, campos) if campos else {},
+            "segundos": resposta.segundos,
+            "professor": _comparar(professor, usado) if comparar_professor else None,
+        }
+
+    @app.get("/api/saude")
+    def saude() -> dict:
+        return {
+            "status": "ok",
+            "modelo": extrator.nome,
+            "aparelho": getattr(extrator, "aparelho", "cpu"),
+            "professor_disponivel": _disponivel(professor),
+        }
+
+    @app.post("/api/extrair")
+    def extrair_texto(pedido: PedidoExtracao) -> dict:
+        return extrair(pedido.texto, pedido.comparar_professor)
+
+    @app.post("/api/extrair/arquivo")
+    def extrair_arquivo(
+        arquivo: Annotated[UploadFile, File()], comparar_professor: Annotated[bool, Form()] = False
+    ) -> dict:
+        return extrair(_texto_do_arquivo(arquivo), comparar_professor)
+
+    @app.get("/", include_in_schema=False)
+    def pagina() -> FileResponse:
+        return FileResponse(_WEB / "index.html")
+
+    app.mount("/web", StaticFiles(directory=_WEB), name="web")
+    return app
