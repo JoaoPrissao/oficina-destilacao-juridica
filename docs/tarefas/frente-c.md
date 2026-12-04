@@ -10,7 +10,7 @@ dá para **provar que houve cópia** e se o aluno **vaza o que viu no treino**.
 |---|---|---|
 | C1: métricas de acerto e fidelidade | dom 23/11 | pronta (PR #14) |
 | C2: tabela e curva com os dados reais | **ter 01/12** | a fazer (as previsões já estão na `main`) |
-| C5: seleção inteligente de perguntas | **qua 02/12** (listas) e dom 06/12 (análise) | a fazer |
+| C5: seleção inteligente de perguntas | **qua 02/12** (listas) e dom 06/12 (análise) | listas prontas (análise aguarda B5) |
 | C6: impressão digital do professor | dom 06/12 | a fazer |
 | C3: vazamento: pertencimento e canários | **qua 09/12** | a fazer |
 | C4: seção de resultados do relatório e gráficos do vídeo | qui 10/12 | a fazer |
