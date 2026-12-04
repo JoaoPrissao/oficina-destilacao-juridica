@@ -30,5 +30,19 @@
     "perda_final": 1.1859,
     "completa": true,
     "minutos": 112.6
+  },
+  "aluno-q05-0050-div": {
+    "exemplos": 50,
+    "epocas": 3,
+    "perda_final": 0.0268,
+    "completa": false,
+    "minutos": 14.2
+  },
+  "aluno-q05-0150-div": {
+    "exemplos": 150,
+    "epocas": 3,
+    "perda_final": 0.0103,
+    "completa": false,
+    "minutos": 41.0
   }
 }
