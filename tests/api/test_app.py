@@ -54,7 +54,7 @@ def test_saude_e_arquivos_da_tela(cliente):
         "professor_disponivel": False,
     }
     assert "Extrator de ementas" in cliente.get("/").text
-    for recurso in ("estilo.css", "app.js"):
+    for recurso in ("estilo.css", "app.js", "favicon.png"):
         assert cliente.get(f"/web/{recurso}").status_code == 200
 
 
