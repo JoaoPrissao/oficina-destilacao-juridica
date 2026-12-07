@@ -9,7 +9,7 @@ de exemplo, sem esperar a anterior terminar.
  Dados                Caixa-preta              Modelo                   Aplicação
  RepoJus (TJSP)  ──►  professor           ──►  aluno               ──►  API FastAPI ──► tela web
  500 ementas          Qwen2.5 7,6B             Qwen2.5 0,5B + LoRA      /api/extrair    extrator,
- + ~2.000 para        no Ollama, só texto      GPU ou CPU               /api/lote       lote, painel
+ + 2.116 para         no Ollama, só texto      GPU ou CPU               /api/lote       lote, painel
  jurimetria                                                             /api/jurimetria
                 Avaliação e defesa: acerto, fidelidade, impressão digital, vazamento
 ```
@@ -75,14 +75,25 @@ Tabela 2: variantes do aluno. Fonte: `src/destila/aluno/treino.py`.
 ### Aplicação
 
 A aplicação é uma API em FastAPI que também serve a tela, feita em HTML, CSS e JavaScript sem etapa
-de construção, e roda no computador com `python -m destila.api`. A rota `/api/extrair` recebe uma
-ementa e devolve os quatro campos, os alertas, o tempo e os trechos do texto que justificam cada
-campo, encontrados por regras (o valor em reais, a frase do resultado, a frase do dano moral).
-A rota `/api/lote` recebe um CSV com até 200 ementas e devolve outro CSV com os campos, e
-`/api/jurimetria` alimenta o painel com os agregados das cerca de 2.000 ementas que o aluno
-extraiu. Os testes da API usam um aluno falso, para não carregar o modelo. O contrato completo
-está em `docs/api.md` e a implementação na seção 7.
-<!-- conferir com a A4 e a A6 antes de fechar -->
+de construção. Ela roda no computador com `python -m destila.api`, carrega o aluno de 400 exemplos
+na GPU, ou na CPU quando não há placa, e só atende pedidos vindos do próprio computador, então a
+ementa não sai da máquina. A tela do extrator aceita a ementa colada ou um arquivo TXT ou PDF de
+até 2 MB, de onde o texto é tirado com o `pypdf`. Antes de ir ao aluno, o texto passa pela mesma
+limpeza do treino (`texto_da_ementa`).
+
+A rota `/api/extrair` (e `/api/extrair/arquivo`, para o arquivo) devolve os quatro campos, os
+alertas, o tempo e os trechos do texto que justificam cada campo. Os trechos são encontrados por
+regras, sem modelo: a frase do resultado, a frase do dano moral, o valor em reais igual ao extraído
+e as palavras do setor. Quando o aluno não devolve um JSON válido, os campos vêm vazios com um
+alerta, em vez de um erro. Com o Ollama ligado, uma opção da tela pede a mesma extração ao
+professor e mostra a resposta dele junto com a do aluno, o que deixa a cópia visível na
+demonstração. Os testes da API usam um aluno falso, para não carregar o modelo.
+
+As rotas `/api/lote`, que recebe um CSV com até 200 ementas e devolve outro CSV com os campos, e
+`/api/jurimetria`, que alimenta o painel com os agregados das 2.116 ementas do corpus de
+jurimetria extraídas pelo aluno, completam a aplicação. O contrato completo está em `docs/api.md`
+e a implementação na seção 7.
+<!-- conferir lote e painel com a A6 antes de fechar -->
 
 ### Avaliação e defesa
 
@@ -103,7 +114,7 @@ solução que já existe e reconstrói a função dela observando o que ela prod
 |---|---|---|---|---|
 | 1 | Corpus e recorte | portais de jurisprudência e o RepoJus | examinamos os registros sem documentação do que cada tribunal entrega; no TJSP só há a ementa, e o esquema foi redesenhado a partir disso | pronto: 500 ementas |
 | 2 | Esquema e validação | sistemas processuais que conferem o número único do CNJ | reconstruímos a regra do dígito verificador a partir da Resolução nº 65/2008 | pronto, com testes |
-| 3 | Gabarito | bases anotadas como o LeNER-Br | setor pelo assunto oficial, resultado sugerido por regras do padrão de escrita, tudo revisado à mão | revisão humana em andamento |
+| 3 | Gabarito | bases anotadas como o LeNER-Br | setor pelo assunto oficial, resultado sugerido por regras do padrão de escrita, tudo revisado à mão | pronto: 100 ementas revisadas à mão |
 | 4 | Consulta ao professor | serviços de IA por API, que só mostram entrada e saída; o Alpaca imitou um modelo da OpenAI com 52 mil respostas | o Qwen2.5-7B é usado só por texto, cada consulta é registrada | pronto: 500 de 500 em JSON válido |
 | 5 | Aluno | destilação, como o DistilBERT e o Alpaca | o aluno aprende só com os pares ementa e resposta, com 50, 150 e 400 exemplos | pronto: igual ao professor em 8, 60, 67 e 70 de 100 |
 | 6 | Escolha das consultas | aprendizado ativo por cobertura (SENER; SAVARESE, 2018) e escolha de consultas (OREKONDY; SCHIELE; FRITZ, 2019) | ementas escolhidas por diversidade de texto (TF-IDF e k-means) em vez de sorteio | pronto: 33 e 66 de 100, contra 60 e 67 do sorteio |
@@ -111,10 +122,10 @@ solução que já existe e reconstrói a função dela observando o que ela prod
 | 8 | Avaliação | acerto e fidelidade de Jagielski et al. (2020) | fidelidade mede a cópia; acerto mostra se ela serve | métricas prontas; curva final depende do gabarito |
 | 9 | Impressão digital | a fidelidade nos erros: uma cópia fiel herda os erros do original | comparamos onde o aluno e o professor erram juntos | em andamento |
 | 10 | Vazamento | pertencimento (SHOKRI et al., 2017) e canários (CARLINI et al., 2019) | as mesmas técnicas apontadas para o nosso aluno, com frases secretas inventadas | aluno `completa` treinado; testes em andamento |
-| 11 | Aplicação web e painel | serviços de jurimetria na nuvem (Turivius, Predictus, Data Lawyer) | reproduzimos a função principal (texto entra, campos saem) com um modelo que roda na máquina do escritório | em andamento |
+| 11 | Aplicação web e painel | serviços de jurimetria na nuvem (Turivius, Predictus, Data Lawyer) | reproduzimos a função principal (texto entra, campos saem) com um modelo que roda na máquina do escritório | extrator pronto; lote e painel em andamento |
 | 12 | Custo | preços de tabela das APIs comerciais | medimos tempo e energia do aluno e do professor no computador | pronto: R$ 0,05 contra R$ 12 a R$ 50 por 1.000 ementas |
 
-Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 04/12/2026. Fonte: os
+Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 07/12/2026. Fonte: os
 autores, a partir de `data/processed/` e `resultados/custo.md`.
 
 As linhas 4, 5 e 10 concentram o estudo. Na 4, a engenharia reversa é feita sobre o comportamento
