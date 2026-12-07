@@ -14,7 +14,7 @@ painel de jurimetria.
 | A4: API e tela do extrator (v1) | **sex 04/12** | pronta (PR #25) |
 | A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | a fazer |
 | A3: seções de dados e de produto do relatório final | qui 10/12 | rascunho de dados pronto |
-| Vídeo: gravação da tela e narração da sua parte | sáb 12/12 | a fazer |
+| Vídeo: gravação da tela | sáb 12/12 | a fazer |
 
 Para trabalhar na API instale também: `python -m pip install -e ".[dev,web]"`.
 
@@ -151,7 +151,7 @@ gabarito e com o corpus de jurimetria. Escreva também a sua parte de `docs/rela
 
 ---
 
-## Vídeo: gravação da tela e narração
+## Vídeo: gravação da tela
 
-- **Sábado 12/12:** gravar a tela da aplicação (OBS, 1080p) seguindo o bloco iii de `docs/video.md`
-  e gravar a sua narração (cerca de 55 segundos).
+- **Sábado 12/12:** gravar a tela da aplicação (OBS, 1080p) seguindo a seção "Gravação da
+  tela" de `docs/video.md`. A narração é do João Vitor (decisão de 07/12).

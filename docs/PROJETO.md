@@ -53,7 +53,7 @@ o aluno como um produto web com um painel de jurimetria.
 | API (FastAPI) e tela web: extrator, lote, upload de PDF, trechos que justificam cada campo | A4, A6 | João Victor |
 | Corpus de jurimetria (~2.000 ementas fora da amostra) e painel | A5, B3, A6 | João Victor, João Vitor |
 | Viabilidade e custo (aluno, professor local e APIs comerciais) | B6 | João Vitor |
-| Vídeo pitch de 3 minutos | B4 | João Vitor (roteiro e edição), todos (narração) |
+| Vídeo pitch de 3 minutos | B4 | João Vitor (roteiro, narração e edição), João Victor (gravação da tela), Guilherme (gráficos) |
 | Relatório final | B7, A3, C4 | todos |
 
 Fora do escopo: aluno maior (1,5B), modelo em celular, login, nuvem pública, outros tribunais.
