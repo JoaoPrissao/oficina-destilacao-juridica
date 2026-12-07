@@ -24,7 +24,7 @@ verificar o que essa cópia revela sobre o modelo original e sobre os textos usa
    secretas inseridas no treino (canários).
 6. Entregar o aluno como uma aplicação web local (API e tela) que extrai uma ementa colada, um PDF
    ou um lote em CSV, mostra os trechos que justificam cada campo e traz um painel de jurimetria
-   com cerca de 2.000 ementas fora da amostra.
+   com as 2.116 ementas do recorte que ficaram fora da amostra.
 7. Estimar o custo de extrair 1.000 ementas com o aluno, com o professor local e com APIs
    comerciais, com fonte e data para cada preço.
 
