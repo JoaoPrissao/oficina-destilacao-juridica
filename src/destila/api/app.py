@@ -5,9 +5,10 @@ from __future__ import annotations
 from io import BytesIO
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
@@ -20,6 +21,9 @@ from destila.professor.prompt import texto_da_ementa
 
 _WEB = Path(__file__).resolve().parents[3] / "web"
 _MAX_ARQUIVO = 2 * 1024 * 1024
+# Uma ementa cabe numa página e um acórdão inteiro raramente passa disso. O pypdf 7 já limita
+# cada fluxo descompactado a 75 MB; o teto de páginas limita quantos fluxos são lidos.
+_MAX_PAGINAS = 50
 _MIN_TEXTO = 50
 
 
@@ -44,6 +48,8 @@ def _texto_do_arquivo(arquivo: UploadFile) -> str:
 
     try:
         leitor = PdfReader(BytesIO(conteudo))
+        if len(leitor.pages) > _MAX_PAGINAS:
+            raise HTTPException(413, f"O PDF passa de {_MAX_PAGINAS} páginas.")
         texto = "\n".join(pagina.extract_text() or "" for pagina in leitor.pages)
     except (PyPdfError, ValueError, OSError) as erro:
         raise HTTPException(422, "Não foi possível ler o PDF.") from erro
@@ -72,6 +78,15 @@ def _comparar(professor: Extrator | None, texto: str) -> dict | None:
 def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
     # A aplicação local não usa logs OpenTelemetry.
     app = FastAPI(title="Destila Jus", telemetry={"logs": False})
+
+    @app.middleware("http")
+    async def mesma_origem(request: Request, chamar):
+        # Um site aberto no navegador não consegue ler a resposta desta API local, mas conseguiria
+        # enviar um formulário e ocupar o modelo. Só a própria tela pode chamar a API.
+        origem = request.headers.get("origin")
+        if origem and urlsplit(origem).netloc != request.headers.get("host"):
+            return JSONResponse({"detail": "Origem não permitida."}, status_code=403)
+        return await chamar(request)
 
     def extrair(texto: str, comparar_professor: bool) -> dict:
         usado = texto_da_ementa(texto)

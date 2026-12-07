@@ -19,7 +19,7 @@ modelo = ["torch>=2.2", "transformers>=4.45", "peft>=0.12", "accelerate>=0.33"]
 # Frente C: métricas, gráficos e auditoria
 avaliacao = ["scikit-learn>=1.4", "matplotlib>=3.8", "transformers>=4.45"]
 # Frente A: API e tela web
-web = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "pypdf>=4.0", "httpx>=0.27"]
+web = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "pypdf>=7.0", "httpx>=0.27"]
 
 [project.scripts]
 destila-validar = "destila.contrato:main"

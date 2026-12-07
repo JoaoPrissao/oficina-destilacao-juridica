@@ -116,6 +116,26 @@ def test_rejeita_arquivos_invalidos(cliente, nome, conteudo, codigo):
     assert resposta.status_code == codigo
 
 
+def test_rejeita_pdf_com_paginas_demais(cliente):
+    escritor = pdf.PdfWriter()
+    for _ in range(app._MAX_PAGINAS + 1):
+        escritor.add_blank_page(width=100, height=100)
+    saida = BytesIO()
+    escritor.write(saida)
+    resposta = cliente.post(
+        "/api/extrair/arquivo", files={"arquivo": ("longo.pdf", saida.getvalue())}
+    )
+    assert resposta.status_code == 413
+
+
+def test_so_a_propria_tela_chama_a_api(cliente):
+    def pedir(origem):
+        return cliente.post("/api/extrair", headers={"Origin": origem}, json={"texto": EMENTA})
+
+    assert pedir("https://exemplo.com").status_code == 403
+    assert pedir("http://testserver").is_success
+
+
 def test_pdf_sem_texto(cliente):
     resposta = cliente.post(
         "/api/extrair/arquivo", files={"arquivo": ("sem.pdf", _pdf_com_texto(""))}
