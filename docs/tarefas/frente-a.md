@@ -9,9 +9,9 @@ painel de jurimetria.
 | Tarefa | Prazo | Status |
 |---|---|---|
 | A1: amostra do corpus | sex 21/11 | pronta (500 ementas, PR #13) |
-| A2: gabarito dos 100 documentos de teste | **seg 30/11** | 100 ementas revisadas, gabarito em revisão |
-| A5: corpus de jurimetria | ter 01/12 | a fazer |
-| A4: API e tela do extrator (v1) | **sex 04/12** | a fazer |
+| A2: gabarito dos 100 documentos de teste | **seg 30/11** | pronta (100 ementas revisadas, PR #26) |
+| A5: corpus de jurimetria | ter 01/12 | pronta (PR #24) |
+| A4: API e tela do extrator (v1) | **sex 04/12** | pronta (PR #25) |
 | A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | a fazer |
 | A3: seções de dados e de produto do relatório final | qui 10/12 | rascunho de dados pronto |
 | Vídeo: gravação da tela e narração da sua parte | sáb 12/12 | a fazer |
