@@ -13,11 +13,12 @@ EMENTA = (
     "Apelacao civel. Contrato bancario. Dano moral configurado, com indenizacao em R$ 8.000,00. "
     "Recurso desprovido."
 )
+LOCAL = "http://127.0.0.1:8000"
 
 
 @pytest.fixture
 def cliente():
-    with testclient.TestClient(app.criar_app(extratores.ExtratorFalso())) as teste:
+    with testclient.TestClient(app.criar_app(extratores.ExtratorFalso()), base_url=LOCAL) as teste:
         yield teste
 
 
@@ -129,11 +130,13 @@ def test_rejeita_pdf_com_paginas_demais(cliente):
 
 
 def test_so_a_propria_tela_chama_a_api(cliente):
-    def pedir(origem):
-        return cliente.post("/api/extrair", headers={"Origin": origem}, json={"texto": EMENTA})
+    def pedir(**cabecalhos):
+        return cliente.post("/api/extrair", headers=cabecalhos, json={"texto": EMENTA})
 
-    assert pedir("https://exemplo.com").status_code == 403
-    assert pedir("http://testserver").is_success
+    assert pedir(Origin="https://exemplo.com").status_code == 403
+    assert pedir(Host="exemplo.com:8000", Origin="http://exemplo.com:8000").status_code == 403
+    assert pedir(Origin=LOCAL).is_success
+    assert pedir(Host="localhost:8000", Origin="http://localhost:8000").is_success
 
 
 def test_pdf_sem_texto(cliente):
@@ -155,7 +158,9 @@ def test_comparacao_opcional_preserva_resposta_durante_falha_do_professor():
             return super().extrair(texto)
 
     professor = Professor()
-    with testclient.TestClient(app.criar_app(extratores.ExtratorFalso(), professor)) as cliente:
+    with testclient.TestClient(
+        app.criar_app(extratores.ExtratorFalso(), professor), base_url=LOCAL
+    ) as cliente:
         assert cliente.get("/api/saude").json()["professor_disponivel"]
         assert cliente.post("/api/extrair", json={"texto": EMENTA}).json()["professor"] is None
         pedido = {"texto": EMENTA, "comparar_professor": True}
@@ -172,7 +177,7 @@ def test_saida_invalida_vira_campos_nulos_e_alerta():
         def extrair(self, texto):
             return extratores.Resultado.da_saida('{"valor_dano_moral": NaN}', 0.1)
 
-    with testclient.TestClient(app.criar_app(Invalido())) as cliente:
+    with testclient.TestClient(app.criar_app(Invalido()), base_url=LOCAL) as cliente:
         dados = cliente.post("/api/extrair", json={"texto": EMENTA}).json()
     assert dados["campos"] is None
     assert not dados["json_valido"]

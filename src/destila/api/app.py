@@ -25,6 +25,7 @@ _MAX_ARQUIVO = 2 * 1024 * 1024
 # cada fluxo descompactado a 75 MB; o teto de páginas limita quantos fluxos são lidos.
 _MAX_PAGINAS = 50
 _MIN_TEXTO = 50
+_HOSTS_LOCAIS = {"127.0.0.1", "localhost", "::1"}
 
 
 class PedidoExtracao(BaseModel):
@@ -81,10 +82,13 @@ def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def mesma_origem(request: Request, chamar):
-        # Um site aberto no navegador não consegue ler a resposta desta API local, mas conseguiria
-        # enviar um formulário e ocupar o modelo. Só a própria tela pode chamar a API.
+        # Um site aberto no navegador conseguiria enviar um formulário e ocupar o modelo, ou apontar
+        # o próprio domínio para 127.0.0.1 (DNS rebinding). Só a tela servida aqui chama a API.
+        host = request.headers.get("host", "")
         origem = request.headers.get("origin")
-        if origem and urlsplit(origem).netloc != request.headers.get("host"):
+        if urlsplit(f"//{host}").hostname not in _HOSTS_LOCAIS or (
+            origem and urlsplit(origem).netloc != host
+        ):
             return JSONResponse({"detail": "Origem não permitida."}, status_code=403)
         return await chamar(request)
 
