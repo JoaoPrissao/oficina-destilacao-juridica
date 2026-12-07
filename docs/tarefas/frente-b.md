@@ -12,9 +12,9 @@ o merge dos PRs no mesmo dia.
 | B0: coordenação e integração | contínuo | Drive compartilhado em 28/11 |
 | B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 de 500 em JSON válido, 5,7 s por ementa |
 | B2: aluno com 50, 150 e 400 e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 |
-| B3: aluno extrai o corpus de jurimetria | **sex 04/12** | a fazer |
+| B3: aluno extrai o corpus de jurimetria | **sex 04/12** | **pronta** (07/12): 2.116 de 2.116 em JSON válido, 78 min no PC (37 min por 1.000); 2 valores absurdos do aluno (R$ 10 milhões e R$ 60 mil, pedido tomado como fixado): o painel da A6 deve usar a mediana |
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **pronta** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; adaptadores `saida`, `corrigido` e `completa` no Drive |
-| B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; conferir o tempo com a B3 |
+| B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; a B3 confirmou o tempo (37 min por 1.000 em lote) |
 | B4: vídeo pitch de 3 minutos | **seg 14/12** | a fazer |
 | B7: relatório final | **dom 13/12** | a fazer |
 
