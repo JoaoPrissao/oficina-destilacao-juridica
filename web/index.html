@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102333">
+  <title>Extrator de ementas · Destila Jus</title>
+  <link rel="icon" href="/web/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/web/estilo.css">
+  <script src="/web/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="largura topo-conteudo">
+      <a class="marca" href="/">Destila<span> Jus</span></a>
+      <span class="estado" id="estado" role="status">Conectando à API…</span>
+    </div>
+  </header>
+
+  <main class="largura">
+    <div class="introducao">
+      <h1>Extrator de ementas</h1>
+      <p>Identifique o resultado do recurso, o dano moral, o valor da indenização e o segmento da empresa.</p>
+    </div>
+
+    <div class="area-trabalho">
+      <section class="painel" aria-labelledby="titulo-entrada">
+        <form id="form-extracao">
+          <div class="linha-titulo">
+            <h2 id="titulo-entrada">Ementa</h2>
+            <button class="acao-texto" type="button" id="carregar-exemplo">Usar exemplo</button>
+          </div>
+          <label class="sr-only" for="ementa">Texto da ementa</label>
+          <textarea id="ementa" rows="7" placeholder="Cole o texto de uma ementa…" aria-describedby="entrada-ajuda"></textarea>
+          <div class="linha-entrada" id="entrada-ajuda">
+            <label class="arquivo" for="arquivo">Selecionar TXT ou PDF</label>
+            <input class="sr-only" type="file" id="arquivo" accept=".txt,.pdf">
+            <span id="contador">0 caracteres</span>
+          </div>
+          <div id="arquivo-selecionado" class="arquivo-selecionado" hidden>
+            <span id="arquivo-nome"></span>
+            <button type="button" class="acao-texto" id="remover-arquivo">Remover</button>
+          </div>
+          <div class="rodape-form">
+            <label class="comparacao" for="comparar">
+              <input type="checkbox" id="comparar" aria-describedby="estado-professor" disabled>
+              <span>Comparar com o professor<span class="auxiliar" id="estado-professor">Consultando disponibilidade…</span></span>
+            </label>
+            <button class="botao" type="submit" id="extrair">Extrair</button>
+          </div>
+          <p class="erro" id="erro" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="painel" id="resultado" aria-labelledby="titulo-resultado">
+        <div class="linha-titulo">
+          <h2 id="titulo-resultado">Resultado</h2>
+          <span class="duracao" id="tempo" role="status" hidden></span>
+        </div>
+        <p class="auxiliar" id="instrucao-resultado">Os campos preenchidos aparecem aqui após a extração.</p>
+        <dl class="campos" id="campos">
+          <div><dt>Resultado do recurso</dt><dd data-campo="resultado">—</dd></div>
+          <div><dt>Dano moral reconhecido</dt><dd data-campo="dano_moral_reconhecido">—</dd></div>
+          <div><dt>Valor da indenização</dt><dd data-campo="valor_dano_moral">—</dd></div>
+          <div><dt>Segmento da empresa</dt><dd data-campo="segmento">—</dd></div>
+        </dl>
+        <div class="alertas" id="aviso-resultado" hidden>
+          <h3>Alertas</h3>
+          <ul id="alertas"></ul>
+        </div>
+        <section class="painel-professor" id="painel-professor" aria-labelledby="titulo-professor" hidden>
+          <div class="linha-titulo">
+            <h3 id="titulo-professor">Resposta do professor</h3>
+            <span class="duracao" id="tempo-professor"></span>
+          </div>
+          <dl id="campos-professor" class="campos"></dl>
+        </section>
+      </section>
+    </div>
+
+    <section class="painel evidencia" id="painel-evidencias" aria-labelledby="titulo-evidencias" hidden>
+      <div class="linha-titulo">
+        <h2 id="titulo-evidencias">Trechos da ementa</h2>
+      </div>
+      <ul class="legenda" id="legenda" aria-label="Legenda dos destaques"></ul>
+      <p class="auxiliar" id="sem-evidencias" hidden>Nenhum trecho correspondente aos campos foi localizado.</p>
+      <p class="texto-analisado" id="texto-analisado"></p>
+    </section>
+  </main>
+</body>
+</html>

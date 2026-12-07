@@ -76,6 +76,7 @@ data/processed/documentos.jsonl. Testes sem rede, com linhas fictícias. Mostre 
 ## A4: API e tela do extrator (v1)
 
 - **Prazo:** sexta 04/12 · **Depende de:** nada (use o aluno falso) · **Destrava:** A6 e o vídeo
+- **Status:** implementação pronta, PR em revisão.
 
 **Objetivo.** A primeira versão do produto: uma API em FastAPI e uma tela no navegador onde se
 cola uma ementa (ou se envia um `.txt`/`.pdf`) e se vê os 4 campos, os alertas e o trecho do texto
