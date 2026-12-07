@@ -14,7 +14,7 @@ dá para **provar que houve cópia** e se o aluno **vaza o que viu no treino**.
 | C6: impressão digital do professor | dom 06/12 | a fazer |
 | C3: vazamento: pertencimento e canários | **qua 09/12** | a fazer |
 | C4: seção de resultados do relatório e gráficos do vídeo | qui 10/12 | a fazer |
-| Vídeo: narração dos resultados | sáb 12/12 | a fazer |
+| Vídeo: números do bloco 4 do roteiro | qui 10/12 (com a C4) | a fazer |
 
 Instale: `python -m pip install -e ".[dev,avaliacao]"`. Para a C3, também `".[modelo]"` (ou rode no
 Colab); os adaptadores ficam na pasta "Modelos Treinados" do Drive.
@@ -195,6 +195,8 @@ digital e o vazamento.
 
 ---
 
-## Vídeo: narração dos resultados
+## Vídeo: números do bloco 4 do roteiro
 
-- **Sábado 12/12:** gravar a sua narração do bloco iv (cerca de 30 segundos), em lugar silencioso.
+- **Quinta 10/12, com a C4:** a narração é do João Vitor (decisão de 07/12). Mande os gráficos do
+  bloco 4 de `docs/video.md` (curva, setor oficial, impressão digital, frases secretas) em 1920×1080
+  e os números que preenchem os `[__]` das duas últimas falas.

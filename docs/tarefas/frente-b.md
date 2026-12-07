@@ -15,7 +15,7 @@ o merge dos PRs no mesmo dia.
 | B3: aluno extrai o corpus de jurimetria | **sex 04/12** | **pronta** (07/12): 2.116 de 2.116 em JSON válido, 78 min no PC (37 min por 1.000); 2 valores absurdos do aluno (R$ 10 milhões e R$ 60 mil, pedido tomado como fixado): o painel da A6 deve usar a mediana |
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **pronta** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; adaptadores `saida`, `corrigido` e `completa` no Drive |
 | B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; a B3 confirmou o tempo (37 min por 1.000 em lote) |
-| B4: vídeo pitch de 3 minutos | **seg 14/12** | a fazer |
+| B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua: falta a revisão dos três e os números da C3 e da C6 |
 | B7: relatório final | **dom 13/12** | a fazer |
 
 Comandos do dia a dia (na raiz do repositório):
@@ -125,9 +125,9 @@ fonte) e o potencial de uso (contencioso de massa em bancos, seguradoras e escri
 
 - **Prazo:** segunda 14/12 · Roteiro e produção em `docs/video.md`
 
-- [ ] sex 11/12: roteiro com o texto de cada fala; diagrama de blocos e telas de apoio
-- [ ] sáb 12/12: narração das suas partes (blocos i, ii e v); coletar a dos colegas e a gravação
-      da tela
+- [x] 07/12: roteiro com o texto de cada fala
+- [ ] sex 11/12: revisão do roteiro pelos três; diagrama de blocos e telas de apoio
+- [ ] sáb 12/12: narração completa (só você, decisão de 07/12); coletar a gravação da tela
 - [ ] dom 13/12: edição no DaVinci Resolve, duração de no máximo 2:58, revisão pelos três
 - [ ] seg 14/12: exportar `.mp4` 1080p, YouTube não listado (e cópia no Drive), postar no Moodle
 

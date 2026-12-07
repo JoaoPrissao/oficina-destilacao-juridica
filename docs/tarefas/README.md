@@ -22,7 +22,7 @@ GitHub, com o mesmo código (A4, B5, C6...). O plano está em `docs/PROJETO.md`;
 | qua 09/12 | **A6** lote, painel, como funciona | **B6** custo | **C3** vazamento |
 | qui 10/12 | **A3** seções 04 e 07 | seções 01, 02, 05 | **C4** seção 06 e gráficos |
 | sex 11/12 | código congelado | **roteiro** do vídeo | |
-| sáb 12/12 | gravação da tela, narração | narração, conclusão | narração |
+| sáb 12/12 | gravação da tela | narração, conclusão | |
 | dom 13/12 | revisão do vídeo | **edição** e **B7** relatório | revisão do vídeo |
 | seg 14/12 | | **envio** no Moodle | |
 
