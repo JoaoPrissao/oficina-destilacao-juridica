@@ -12,9 +12,9 @@ dá para **provar que houve cópia** e se o aluno **vaza o que viu no treino**.
 | C2: tabela e curva com os dados reais | **ter 01/12** | pronta |
 | C5: seleção inteligente de perguntas | **qua 02/12** (listas) e dom 06/12 (análise) | pronta |
 | C6: impressão digital do professor | dom 06/12 | pronta |
-| C3: vazamento: pertencimento e canários | **qua 09/12** | a fazer |
-| C4: seção de resultados do relatório e gráficos do vídeo | qui 10/12 | a fazer |
-| Vídeo: números do bloco 4 do roteiro | qui 10/12 (com a C4) | a fazer |
+| C3: vazamento: pertencimento e canários | **qua 09/12** | pronta |
+| C4: seção de resultados do relatório e gráficos do vídeo | qui 10/12 | pronta |
+| Vídeo: números do bloco 4 do roteiro | qui 10/12 (com a C4) | pronta |
 
 Instale: `python -m pip install -e ".[dev,avaliacao]"`. Para a C3, também `".[modelo]"` (ou rode no
 Colab); os adaptadores ficam na pasta "Modelos Treinados" do Drive.
