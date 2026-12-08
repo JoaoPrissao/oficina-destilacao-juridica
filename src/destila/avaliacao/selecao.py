@@ -86,6 +86,101 @@ def gravar_listas_div(conjuntos: dict[int, list[str]], pasta: Path) -> list[Path
     return caminhos
 
 
+def desenhar_comparacao_selecao(resultados: Sequence, saida: Path) -> None:
+    """Gera gráfico 1920x1080 (fonte >= 28 pt) comparando sorteio vs. diversidade (50 e 150)."""
+    por_chave = {(r.modelo_id, r.tipo_referencia): r.media_macro * 100 for r in resultados}
+    chaves_necessarias = [
+        ("aluno-q05-0050-saida", "gabarito"),
+        ("aluno-q05-0050-div", "gabarito"),
+        ("aluno-q05-0150-saida", "gabarito"),
+        ("aluno-q05-0150-div", "gabarito"),
+        ("aluno-q05-0050-saida", "professor"),
+        ("aluno-q05-0050-div", "professor"),
+        ("aluno-q05-0150-saida", "professor"),
+        ("aluno-q05-0150-div", "professor"),
+    ]
+    if not all(k in por_chave for k in chaves_necessarias):
+        raise ValueError("faltam resultados de -saida ou -div (50 e 150) para gerar o gráfico")
+
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.size": 28})
+    fig, ax = plt.subplots(figsize=(19.2, 10.8), dpi=100)
+
+    categorias = [
+        "50 consultas\n(Acerto)",
+        "50 consultas\n(Fidelidade)",
+        "150 consultas\n(Acerto)",
+        "150 consultas\n(Fidelidade)",
+    ]
+    sorteio = [
+        por_chave[("aluno-q05-0050-saida", "gabarito")],
+        por_chave[("aluno-q05-0050-saida", "professor")],
+        por_chave[("aluno-q05-0150-saida", "gabarito")],
+        por_chave[("aluno-q05-0150-saida", "professor")],
+    ]
+    diversidade = [
+        por_chave[("aluno-q05-0050-div", "gabarito")],
+        por_chave[("aluno-q05-0050-div", "professor")],
+        por_chave[("aluno-q05-0150-div", "gabarito")],
+        por_chave[("aluno-q05-0150-div", "professor")],
+    ]
+
+    xs = list(range(len(categorias)))
+    largura = 0.36
+    b1 = ax.bar(
+        [x - largura / 2 for x in xs], sorteio, width=largura, color="#1d4ed8", label="Sorteio"
+    )
+    b2 = ax.bar(
+        [x + largura / 2 for x in xs],
+        diversidade,
+        width=largura,
+        color="#d97706",
+        label="Diversidade (TF-IDF + k-means)",
+    )
+
+    for barra, val in zip(b1, sorteio, strict=True):
+        ax.text(
+            barra.get_x() + barra.get_width() / 2,
+            val + 1.2,
+            f"{val:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=28,
+            fontweight="bold",
+            color="#1d4ed8",
+        )
+    for barra, val in zip(b2, diversidade, strict=True):
+        ax.text(
+            barra.get_x() + barra.get_width() / 2,
+            val + 1.2,
+            f"{val:.1f}%",
+            ha="center",
+            va="bottom",
+            fontsize=28,
+            fontweight="bold",
+            color="#d97706",
+        )
+
+    ax.set_title("Seleção de perguntas: sorteio vs. diversidade (média macro)", pad=24)
+    ax.set_ylabel("Média macro nos 4 campos (%)", labelpad=16)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(categorias)
+    ax.set_ylim(55, 102)
+    ax.grid(True, axis="y", linestyle=":", alpha=0.5)
+    ax.legend(loc="lower right", frameon=True, fontsize=28)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(saida, dpi=100)
+    plt.close(fig)
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI para gerar as listas de treino por diversidade (`treino_div_*.txt`)."""
     parser = argparse.ArgumentParser(
