@@ -71,11 +71,13 @@ aleatório (`resultados/selecao.md`). Com 50 consultas, a seleção por diversid
 sorteio tanto no acerto macro (73,25% contra 84,50%) quanto na fidelidade (79,25% contra 83,25%),
 com queda acentuada em `dano_moral_reconhecido` (45,0% contra 79,0%) e `segmento` (71,0% contra
 89,0%). Com 150 consultas, a diferença praticamente desapareceu: 86,25% contra 87,50% no acerto
-macro e 90,00% contra 89,75% na fidelidade. A queda com 50 consultas não vem de desequilíbrio de
-classes: pelos rótulos do professor, as duas listas de 50 têm proporções parecidas de dano moral
-reconhecido (27 na diversidade, 23 no sorteio) e de segmento `outro` (6 e 5). Cada modelo foi
-treinado uma única vez, e com 50 exemplos parte da diferença pode ser variação entre treinos. Nesta
-tarefa, o sorteio aleatório simples foi igual ou superior à seleção por diversidade.
+macro e 90,00% contra 89,75% na fidelidade. A queda com 50 consultas em `dano_moral_reconhecido`
+vem da distribuição de classes da lista. Pelos rótulos do professor, a lista por diversidade tem só
+12 casos de dano moral negado e 11 sem menção, contra 21 e 6 no sorteio, e o teste tem 54 negados
+em 100. O aluno da diversidade aprendeu a responder "sem menção" (`null`) em 56 das 100 ementas de
+teste, enquanto o do sorteio responde "negado" em 72. Com 150 consultas as duas listas ficam
+parecidas (48 e 49 negados) e a diferença some. Nesta tarefa, o sorteio aleatório simples foi igual
+ou superior à seleção por diversidade.
 
 ![Comparação sorteio vs. diversidade](../../resultados/selecao.png)
 
