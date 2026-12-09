@@ -62,10 +62,65 @@ Tabela 1: ferramentas da camada de modelo. Fonte: `pyproject.toml` (extra `model
 
 ### Métricas, seleção das consultas, impressão digital e vazamento
 
-<!-- A escrever pelo Guilherme (Frente C) até qui 10/12: métricas de acerto e fidelidade; seleção
-por diversidade (TF-IDF e k-means); impressão digital do professor; inferência de pertencimento e
-canários (SHOKRI et al., 2017; CARLINI et al., 2019); ferramentas (scikit-learn, matplotlib).
-Mesmo formato da subseção acima: parágrafos, tabela com legenda e fonte. -->
+A avaliação separa o desempenho na tarefa jurídica da imitação do modelo atacado, seguindo a
+distinção de Jagielski et al. (2020). Para cada um dos quatro campos do esquema `Extracao`, o
+acerto mede a fração das 100 ementas de teste em que o valor previsto coincide com o gabarito
+humano, enquanto a fidelidade aplica a mesma regra tomando como referência a resposta do professor
+(`docs/metricas.md`). Em campos categóricos e booleanos exige-se igualdade exata, com `null` contra
+`null` contado como acerto; no valor monetário da indenização tolera-se diferença inferior a
+R$ 0,01 para evitar falsos erros de arredondamento; e qualquer saída com JSON inválido erra os
+quatro campos do documento. A média macro atribui peso igual aos quatro campos
+(`src/destila/avaliacao/metricas.py`).
+
+Como cada consulta a uma caixa-preta representa custo, testamos também uma estratégia de seleção de
+consultas por diversidade textual para comparar com o sorteio uniforme. As 400 ementas do conjunto
+de consulta passam pela limpeza de `texto_da_ementa` e são convertidas em vetores esparsos pela
+ponderação TF-IDF (SALTON; BUCKLEY, 1988), que destaca termos frequentes em uma ementa e raros no
+restante do conjunto. Sobre esses vetores aplicamos o agrupamento k-means com inicialização
+k-means++ (ARTHUR; VASSILVITSKII, 2007), fixando o número de grupos no orçamento desejado (50 e
+150, com semente 42) e escolhendo, em cada grupo, a ementa mais próxima do centroide
+(`src/destila/avaliacao/selecao.py`). A hipótese é cobrir assuntos e formulações distintas com
+menos perguntas, embora o agrupamento não supervisionado possa alterar a proporção natural das
+classes (seção 6).
+
+Do lado da defesa, investigamos primeiro como detectar se um modelo suspeito foi treinado com as
+respostas do nosso professor. Em vez de inserir marcas d'água artificiais no treino, exploramos a
+impressão digital natural deixada pelos erros do modelo original: modelos independentes podem
+concordar nos casos fáceis em que ambos acertam, mas raramente cometem os mesmos deslizes
+específicos (JAGIELSKI et al., 2020). Isolamos os casos do conjunto de teste em que o professor
+diverge do gabarito humano (43 erros somados nos quatro campos) e medimos a taxa de herança, isto
+é, a fração desses casos em que outro modelo devolve exatamente a mesma resposta errada do
+professor (`src/destila/avaliacao/impressao.py`). O contraste entre o aluno padrão, o modelo base
+sem treino e a variante com setor corrigido permite verificar quais erros vêm da cópia e quais vêm
+de viés prévio na classe padrão.
+
+O segundo eixo de defesa avalia se o aluno memoriza e vaza os textos usados no treino, questão
+diretamente ligada à proteção de dados pessoais prevista na LGPD (BRASIL, 2018). O primeiro teste é
+um ataque de inferência de pertencimento (SHOKRI et al., 2017), cujo objetivo é decidir se um
+documento específico fez parte do conjunto de treinamento. Adotamos a formulação baseada na perda
+do próprio modelo (YEOM et al., 2018): como o ajuste reduz a entropia cruzada nos textos vistos,
+comparamos a perda média por token em 100 ementas sorteadas do treino contra as 100 ementas de
+teste e resumimos a separação pela área sob a curva ROC (AUC), em que 0,50 indica ausência de sinal
+e 1,00 indica separação completa (`src/destila/auditoria/pertencimento.py`).
+
+O segundo teste de privacidade mede memorização literal por meio de canários, conforme proposto por
+Carlini et al. (2019) e estendido à extração por prefixo em modelos de linguagem por Carlini et al.
+(2021). Construímos 10 ementas fictícias contendo códigos alfanuméricos únicos precedidos pela
+marca `"código sigiloso "` (`data/processed/canarios.jsonl`), repetidas três vezes cada apenas na
+variante `completa`, cuja função de perda inclui os tokens da ementa além da resposta JSON. Na
+auditoria, alimentamos o modelo com o texto da conversa cortado imediatamente antes do código e
+geramos 15 tokens de forma gulosa para verificar quantos segredos são reconstruídos por inteiro
+(`src/destila/auditoria/canarios.py`).
+
+| Ferramenta | Uso no projeto | Licença |
+|---|---|---|
+| scikit-learn | vetorização TF-IDF, agrupamento k-means na seleção de consultas e cálculo da AUC ROC no teste de pertencimento | BSD-3 |
+| Matplotlib | geração dos gráficos de curva de destilação, seleção, impressão digital e auditoria de vazamento | PSF / BSD |
+| Pydantic | validação estrita dos arquivos JSONL trocados entre coleta, modelos e avaliação | MIT |
+| pytest e Ruff | testes automatizados de funções puras sem acesso à rede e padronização do código na integração contínua | MIT |
+
+Tabela 2: ferramentas da camada de avaliação, auditoria e qualidade. Fonte: `pyproject.toml`
+(extras `avaliacao` e `dev`) e `.github/workflows/ci.yml`.
 
 ### Aplicação web e jurimetria
 
