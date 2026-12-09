@@ -119,14 +119,14 @@ solução que já existe e reconstrói a função dela observando o que ela prod
 | 5 | Aluno | destilação, como o DistilBERT e o Alpaca | o aluno aprende só com os pares ementa e resposta, com 50, 150 e 400 exemplos | pronto: igual ao professor em 8, 60, 67 e 70 de 100 |
 | 6 | Escolha das consultas | aprendizado ativo por cobertura (SENER; SAVARESE, 2018) e escolha de consultas (OREKONDY; SCHIELE; FRITZ, 2019) | ementas escolhidas por diversidade de texto (TF-IDF e k-means) em vez de sorteio | pronto: 33 e 66 de 100, contra 60 e 67 do sorteio |
 | 7 | Aluno com conhecimento do domínio | o próprio professor, que erra o setor | o setor das respostas de treino vem do assunto oficial do tribunal | pronto: setor oficial em 93 de 100, professor 81 |
-| 8 | Avaliação | acerto e fidelidade de Jagielski et al. (2020) | fidelidade mede a cópia; acerto mostra se ela serve | métricas prontas; curva final depende do gabarito |
-| 9 | Impressão digital | a fidelidade nos erros: uma cópia fiel herda os erros do original | comparamos onde o aluno e o professor erram juntos | em andamento |
-| 10 | Vazamento | pertencimento (SHOKRI et al., 2017) e canários (CARLINI et al., 2019) | as mesmas técnicas apontadas para o nosso aluno, com frases secretas inventadas | aluno `completa` treinado; testes em andamento |
+| 8 | Avaliação | acerto e fidelidade de Jagielski et al. (2020) | fidelidade mede a cópia; acerto mostra se ela serve | pronto: com 400 consultas, fidelidade média de 91% e acerto de 87% nos 4 campos |
+| 9 | Impressão digital | a fidelidade nos erros: uma cópia fiel herda os erros do original | comparamos onde o aluno e o professor erram juntos | pronto: fora o setor, o aluno de 400 repete 58% dos erros do professor; o modelo base, 12,5% |
+| 10 | Vazamento | pertencimento (SHOKRI et al., 2017) e canários (CARLINI et al., 2019) | as mesmas técnicas apontadas para o nosso aluno, com frases secretas inventadas | pronto: pertencimento com AUC de 0,84 no `completa` e 0,49 no `saida`; nenhuma das 10 frases secretas revelada |
 | 11 | Aplicação web e painel | serviços de jurimetria na nuvem (Turivius, Predictus, Data Lawyer) | reproduzimos a função principal (texto entra, campos saem) com um modelo que roda na máquina do escritório | extrator pronto; lote e painel em andamento |
 | 12 | Custo | preços de tabela das APIs comerciais | medimos tempo e energia do aluno e do professor no computador | pronto: R$ 0,05 contra R$ 12 a R$ 50 por 1.000 ementas |
 
-Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 07/12/2026. Fonte: os
-autores, a partir de `data/processed/` e `resultados/custo.md`.
+Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 09/12/2026. Fonte: os
+autores, a partir de `data/processed/` e `resultados/`.
 
 As linhas 4, 5 e 10 concentram o estudo. Na 4, a engenharia reversa é feita sobre o comportamento
 de um modelo fechado. Na 5, ela produz a cópia. Na 10, ela se volta contra a própria cópia, para
