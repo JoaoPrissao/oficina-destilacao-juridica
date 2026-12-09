@@ -25,9 +25,11 @@ No orçamento menor (**50 consultas**), a seleção por diversidade ficou **abai
 **73,25%** contra **84,50%** no acerto macro (−11,25 p.p.) e **79,25%** contra **83,25%** na
 fidelidade (−4,00 p.p.). A queda concentrou-se em `dano_moral_reconhecido` (45,0% contra 79,0%) e
 `segmento` (71,0% contra 89,0%), embora `valor_dano_moral` tenha subido (92,0% contra 85,0%).
-Ao forçar `k = 50` grupos sobre o vocabulário bruto TF-IDF das ementas, o agrupamento tende a
-reservar clusters para textos atípicos e distorce a distribuição natural das classes no conjunto de
-teste.
+A queda não vem de desequilíbrio de classes: pelos rótulos do professor
+(`data/processed/rotulos_professor.jsonl`), `treino_div_0050.txt` e `treino_0050.txt` têm
+proporções parecidas de dano moral reconhecido (27 e 23 de 50) e de segmento `outro` (6 e 5). Cada
+modelo foi treinado uma única vez, e com 50 exemplos parte da diferença pode ser variação entre
+treinos.
 
 Com **150 consultas**, a diferença praticamente desaparece: **86,25%** contra **87,50%** no acerto
 macro (−1,25 p.p.) e **90,00%** contra **89,75%** na fidelidade (+0,25 p.p.), com ligeira vantagem
