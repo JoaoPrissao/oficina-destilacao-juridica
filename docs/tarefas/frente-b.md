@@ -28,12 +28,20 @@ Comandos do dia a dia (na raiz do repositório):
 
 Antes de treinar, `ollama stop qwen2.5:7b` (o professor ocupa a GPU). O PC não pode dormir no meio.
 
+**Em outra máquina.** Fica fora do git: o `.venv` (recriar com `.[dev,avaliacao]`, mais `,modelo`
+para rodar o aluno); os adaptadores em `modelos/` (o `0400-saida`, o `-corrigido` e o `-completa`
+estão na pasta "Modelos Treinados" do Drive; a API usa o `0400-saida`); o Ollama com o
+`qwen2.5:7b`, só para comparar com o professor; e os quadros do vídeo, no OneDrive em
+`Documentos\Arquivos UTFPR\Materias\Oficina de Integracao\Video_Destila_Jus\`. As notas de
+coordenação do João Vitor (o que falta de cada um, plano B, decisões do vídeo) ficam no Obsidian,
+em `Projects/Oficina de Integracao/Estado Atual.md`.
+
 ---
 
 ## B0: coordenação e integração
 
 - [x] Drive compartilhado com os dois.
-- [ ] Copiar `modelos\aluno-q05-0400-saida` (e, depois da B5, o `-completa`) para a pasta do Drive.
+- [x] Copiar `modelos\aluno-q05-0400-saida` (e, depois da B5, o `-completa`) para a pasta do Drive.
 - [ ] Revisar os PRs no mesmo dia; rodar a API da A4 com o aluno de verdade e contar no PR.
 - [ ] Na sexta 11/12, congelar o código: depois disso, só correção de erro.
 
@@ -88,8 +96,8 @@ ou documento de pessoa real. Cada canário entra 3 vezes no treino `completa` e 
    copiar os adaptadores para o Drive.
 
 **Pronto quando:**
-- [ ] 4 arquivos novos em `predicoes/`, validados; `canarios.jsonl` e `treino_resumo.json` publicados
-- [ ] Adaptadores `-completa` e `-corrigido` na pasta do Drive (a C3 e a C6 usam)
+- [x] 4 arquivos novos em `predicoes/`, validados; `canarios.jsonl` e `treino_resumo.json` publicados
+- [x] Adaptadores `-completa` e `-corrigido` na pasta do Drive (a C3 e a C6 usam)
 
 **Prompt para o agente:**
 
