@@ -71,9 +71,13 @@ aleatório (`resultados/selecao.md`). Com 50 consultas, a seleção por diversid
 sorteio tanto no acerto macro (73,25% contra 84,50%) quanto na fidelidade (79,25% contra 83,25%),
 com queda acentuada em `dano_moral_reconhecido` (45,0% contra 79,0%) e `segmento` (71,0% contra
 89,0%). Com 150 consultas, a diferença praticamente desapareceu: 86,25% contra 87,50% no acerto
-macro e 90,00% contra 89,75% na fidelidade. Num recorte já homogêneo de ementas de apelação cível
-sobre dano moral, forçar 50 grupos pelo vocabulário bruto deu peso excessivo a casos atípicos e
-distorceu a distribuição de classes, de modo que o sorteio aleatório simples foi igual ou superior.
+macro e 90,00% contra 89,75% na fidelidade. A queda com 50 consultas em `dano_moral_reconhecido`
+vem da distribuição de classes da lista. Pelos rótulos do professor, a lista por diversidade tem só
+12 casos de dano moral negado e 11 sem menção, contra 21 e 6 no sorteio, e o teste tem 54 negados
+em 100. O aluno da diversidade aprendeu a responder "sem menção" (`null`) em 56 das 100 ementas de
+teste, enquanto o do sorteio responde "negado" em 72. Com 150 consultas as duas listas ficam
+parecidas (48 e 49 negados) e a diferença some. Nesta tarefa, o sorteio aleatório simples foi igual
+ou superior à seleção por diversidade.
 
 ![Comparação sorteio vs. diversidade](../../resultados/selecao.png)
 
@@ -148,10 +152,11 @@ distinguir com clareza o que entrou no treino. Mesmo assim, com três repetiçõ
 `completa` memorizou a estrutura textual em volta do código (como `", descumprido pela ré"` e o
 formato com hífen), mas errou os caracteres exatos dos códigos.
 
-Com base nesses achados, a recomendação para o produto é usar exclusivamente o treino restrito à
-resposta (`so_saida`, preferencialmente a variante `aluno-q05-0400-corrigido`), que combina o maior
-acerto macro (92,00%) com ausência de sinal de vazamento por inferência de pertencimento (AUC
-0,4915 na versão `so_saida`).
+Com base nesses achados, a recomendação para o produto é treinar só sobre a resposta, como no
+`aluno-q05-0400-saida`, cuja AUC (0,4915) ficou no nível do modelo sem treino. A variante
+`aluno-q05-0400-corrigido` usa esse mesmo tipo de treino e tem o maior acerto macro (92,00%), mas
+não passou pela auditoria; antes de levá-la ao produto, o mesmo teste de pertencimento deve ser
+rodado nela.
 
 ### Testes automatizados
 

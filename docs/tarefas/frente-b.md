@@ -15,8 +15,8 @@ o merge dos PRs no mesmo dia.
 | B3: aluno extrai o corpus de jurimetria | **sex 04/12** | **pronta** (07/12): 2.116 de 2.116 em JSON válido, 78 min no PC (37 min por 1.000); 2 valores absurdos do aluno (R$ 10 milhões e R$ 60 mil, pedido tomado como fixado): o painel da A6 deve usar a mediana |
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **pronta** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; adaptadores `saida`, `corrigido` e `completa` no Drive |
 | B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; a B3 confirmou o tempo (37 min por 1.000 em lote) |
-| B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua: falta a revisão dos três e os números da C3 e da C6 |
-| B7: relatório final | **dom 13/12** | a fazer |
+| B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua; números da C2, C3 e C6 no bloco 4 (09/12): falta a revisão dos três |
+| B7: relatório final | **dom 13/12** | em andamento: seção 06 revisada (09/12); falta a `03-tecnicas.md` dos três |
 
 Comandos do dia a dia (na raiz do repositório):
 

@@ -34,9 +34,8 @@ normal é a fala, palavra por palavra. Cada parágrafo é dito de uma vez.
    de lado, para não estourar os "p".
 2. Grave em `.wav` (Audacity, gratuito, ou o gravador do celular). Grave 10 segundos, escute e só
    então siga.
-3. Antes do bloco 4, troque cada `[__]` pelo número da C6 (`resultados/impressao_digital.md`) e da
-   C3 (`resultados/auditoria.md`). Se o aluno não revelou nenhuma frase, a última fala vira
-   "Escondemos 10 frases secretas no treino de um aluno; ele não revelou nenhuma."
+3. Os números do bloco 4 já vêm da C2, da C6 e da C3 (conferidos em 09/12); a tabela de fontes
+   no fim diz de onde sai cada um.
 4. Leia tudo uma vez com cronômetro: o total tem que ficar em até 2:55. Se passar, o primeiro corte
    é "Sem placa de vídeo, em duas horas.", no bloco 5.
 5. Ligue o "Não incomodar" do Windows. Grave bloco por bloco, com 2 segundos de silêncio entre eles,
@@ -121,20 +120,20 @@ E, a cada mudança no código, os testes automáticos rodam sozinhos.
 
 > **TELA** A curva com 0, 50, 150 e 400 perguntas (gráfico da C4).
 
-Com só 50 perguntas, o aluno já dá a mesma resposta do professor em 60 de 100 ementas.
+Com só 50 perguntas, o aluno já concorda com o professor em 83% das respostas.
 
 > ▶ **TELA** Barras do setor oficial: professor 81, aluno 79, aluno corrigido 93.
 
 Com o setor corrigido pelo assunto oficial, o aluno acerta 93 de 100; o professor, 81.
 
-> ▶ **TELA** Barras da impressão digital (C6).
+> ▶ **TELA** Barras da impressão digital (C6), com destaque nas verdes (sem o setor).
 
-A cópia deixa rastro: o aluno repete [__]% dos erros do professor; um modelo que não copiou,
-[__]%.
+A cópia deixa rastro: fora o setor, o aluno repete 58% dos erros do professor; um modelo que não
+copiou, 12,5%.
 
-> ▶ **TELA** As 10 frases secretas, marcando as que saíram.
+> ▶ **TELA** As 10 frases secretas, nenhuma revelada.
 
-Escondemos 10 frases secretas no treino de um aluno; ele revelou [__] delas.
+Escondemos 10 frases secretas no treino de um aluno; ele não revelou nenhuma.
 
 ### 5. Viabilidade em escala · 2:10 a 2:40
 
@@ -175,10 +174,10 @@ O código está no QR code. Obrigado!
 | 36 mil decisões em 2024 | 36.133 registros do TJSP de 2024 no RepoJus (`docs/relatorio/01-introducao.md`) |
 | 7,6 bilhões, 0,5 bilhão, 15 vezes menor | `docs/PROJETO.md` |
 | mais de 2 mil decisões | 2.116 extraídas pelo aluno na B3 |
-| 60 de 100 com 50 perguntas (e, na curva, 8 sem treino e 70 com 400) | B2. Se a C2 trocar a medida da curva, a frase segue a C2 |
+| 83% com 50 perguntas | C2, `resultados/curva.md`: fidelidade média nos 4 campos, a medida que a curva mostra |
 | 93 e 81 de 100 no setor (e 79 do aluno sem correção) | B5 |
-| `[__]%` da impressão digital | C6, `resultados/impressao_digital.md` |
-| `[__]` frases secretas | C3, `resultados/auditoria.md`. Só o aluno `completa` viu as frases no treino |
+| 58% e 12,5% da impressão digital | C6, `resultados/impressao_digital.md`, coluna "Sem `segmento`" (14 de 24 e 3 de 24). Com o setor, o modelo base sobe para 46,5% porque responde `outro` em quase tudo |
+| nenhuma das 10 frases secretas | C3, `resultados/auditoria.md`. Só o aluno `completa` viu as frases no treino |
 | 40 minutos, 5 centavos, duas horas, 12 a 50 reais, 1.500 reais, 120 mil | `resultados/custo.md` (B6). Os 120 mil são contra o Sonnet 5.5, a API grande mais barata da tabela |
 
 O bloco 3 segue o que a A6 promete em `docs/api.md`. **Conferir na tela real antes de gravar a voz**:
