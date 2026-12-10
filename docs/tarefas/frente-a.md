@@ -144,6 +144,7 @@ de docs/api.md. Mostre o plano antes.
 ## A3: seções de dados e de produto do relatório final
 
 - **Prazo:** quinta 10/12 · **Depende de:** A2, A5 e A6
+- **Status:** seções 04 e 07 redigidas, PR em revisão.
 
 Renomeado para `docs/relatorio/04-dados.md` (o seu rascunho). Complete com os números da revisão do
 gabarito e com o corpus de jurimetria. Escreva também a sua parte de `docs/relatorio/07-produto.md`

@@ -2,14 +2,43 @@
 
 ### API e tela
 
-<!-- A escrever pelo João Victor (Frente A) até qui 10/12: o que a API faz em cada rota, a tela do
-extrator (ementa colada, TXT e PDF, trechos de evidência) e a aba Lote. -->
+A aplicação roda localmente. A API FastAPI serve a interface e informa o modelo
+ativo, o dispositivo e a disponibilidade do professor em `/api/saude`. Em
+`/api/extrair`, a pessoa cola uma ementa. Em `/api/extrair/arquivo`, envia um TXT
+ou um PDF com texto selecionável. A resposta mostra o resultado do recurso, o
+reconhecimento do dano moral, o valor da indenização, o segmento e o tempo de
+extração. Regras localizam expressões e quantias compatíveis com os campos e
+marcam suas posições no texto analisado. A tela também indica inconsistências.
+[Contrato da API](../api.md)
+
+Na aba Lote, `/api/lote` lê um CSV UTF-8 com até 200 ementas. A tela mostra o
+progresso do envio e indica quando o processamento termina. O CSV baixado traz
+uma linha por ementa, com os quatro campos, a validade do JSON e os alertas. A aba
+Como funciona mostra as camadas do sistema e a curva de acerto e fidelidade por
+quantidade de consultas, alimentada por `/api/metricas`.
+[Métricas da avaliação](../../resultados/metricas.csv)
+
+![Extrator com os quatro campos e os trechos destacados](../../web/docs/extrator-demo.jpg)
+
+Figura 1. Extração de uma ementa de exemplo no modo simulado. Fonte: captura da aplicação Destila Jus.
 
 ### Painel de jurimetria
 
-<!-- A escrever pelo João Victor (Frente A) até qui 10/12, depois da A6: o que o painel mostra
-sobre as 2.116 ementas do corpus de jurimetria e três leituras dele, a partir de
-`resultados/jurimetria.json`. -->
+`/api/jurimetria` serve os agregados de 2.116 ementas processadas pelo aluno da
+demonstração. O painel mostra a contagem por segmento, resultado do recurso,
+faixa de indenização e órgãos julgadores mais frequentes. O cálculo usa os
+campos presentes nas previsões válidas. As distribuições descrevem o recorte do
+projeto e estão sujeitas aos erros de classificação do aluno.
+
+O aluno classificou 1.164 ementas como banco ou financeira, o segmento mais
+frequente. Entre os resultados do recurso, previu 952 não providos e 928
+parcialmente providos. Nas previsões com valor utilizável, a maior mediana por
+segmento foi de R$ 10.000 em planos de saúde.
+[Agregados do painel](../../resultados/jurimetria.json)
+
+![Painel do Destila Jus com as distribuições do corpus](figuras/jurimetria-demo.jpg)
+
+Figura 2. Painel com as previsões já geradas pelo aluno nas 2.116 ementas. Fonte: captura da aplicação Destila Jus.
 
 ### Viabilidade e custo
 
