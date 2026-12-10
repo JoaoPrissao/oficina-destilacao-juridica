@@ -12,9 +12,9 @@ painel de jurimetria.
 | A2: gabarito dos 100 documentos de teste | **seg 30/11** | pronta (100 ementas revisadas, PR #26) |
 | A5: corpus de jurimetria | ter 01/12 | pronta (PR #24) |
 | A4: API e tela do extrator (v1) | **sex 04/12** | pronta (PR #25) |
-| A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | implementação pronta, PR em revisão |
-| A3: seções de dados e de produto do relatório final | qui 10/12 | rascunho de dados pronto |
-| Vídeo: gravação da tela | sáb 12/12 | a fazer |
+| A6: lote, painel de jurimetria e "Como funciona" | **qua 09/12** | pronta (PR #35), testada com o aluno em GPU em 10/12; gráficos de valor mediano e de dano moral por setor acrescentados pelo João Vitor |
+| A3: seções de dados e de produto do relatório final | qui 10/12 | pronta (PR #36); a subseção da 03 e as figuras 8 e 9 entraram pela `frente-b` |
+| Vídeo: gravação da tela | sáb 12/12 | passou para o João Vitor (decisão de 10/12) |
 
 Para trabalhar na API instale também: `python -m pip install -e ".[dev,web]"`.
 
@@ -126,8 +126,8 @@ plano antes e, no fim, como abrir a tela com --falso.
 4. Ajuste visual para o vídeo: tela inteira legível em 1920×1080 com zoom de 125%.
 
 **Pronto quando:**
-- [ ] As 4 abas funcionando com `--falso` e com o aluno de verdade
-- [ ] `resultados/jurimetria.json` no repositório e três frases de leitura do painel no PR
+- [x] As 4 abas funcionando com `--falso` e com o aluno de verdade
+- [x] `resultados/jurimetria.json` no repositório e três frases de leitura do painel no PR
       (por exemplo: setor com maior indenização mediana)
 
 **Prompt para o agente:**
@@ -144,7 +144,8 @@ de docs/api.md. Mostre o plano antes.
 ## A3: seções de dados e de produto do relatório final
 
 - **Prazo:** quinta 10/12 · **Depende de:** A2, A5 e A6
-- **Status:** seções 04 e 07 redigidas, PR em revisão.
+- **Status:** pronta (PR #36). A subseção "Aplicação web e jurimetria" da 03 e as figuras 8 e 9 da
+  07 entraram pela `frente-b` (10/12).
 
 Renomeado para `docs/relatorio/04-dados.md` (o seu rascunho). Complete com os números da revisão do
 gabarito e com o corpus de jurimetria. Escreva também a sua parte de `docs/relatorio/07-produto.md`
@@ -154,5 +155,6 @@ gabarito e com o corpus de jurimetria. Escreva também a sua parte de `docs/rela
 
 ## Vídeo: gravação da tela
 
-- **Sábado 12/12:** gravar a tela da aplicação (OBS, 1080p) seguindo a seção "Gravação da
-  tela" de `docs/video.md`. A narração é do João Vitor (decisão de 07/12).
+- **Passou para o João Vitor** (decisão de 10/12): ele grava as tomadas no desktop, com o aluno em
+  GPU, seguindo a seção "Gravação da tela" de `docs/video.md`. A narração também é dele (decisão
+  de 07/12).

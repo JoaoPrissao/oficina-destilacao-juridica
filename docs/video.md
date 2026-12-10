@@ -9,7 +9,8 @@ pedida pelo professor.
 
 **Um narrador só: o João Vitor** (decisão de 07/12). Num vídeo de 3 minutos, trocar de voz e de
 microfone três vezes atrapalha mais do que ajuda. Os três aparecem com nome e função na tela final;
-o João Victor grava a tela da aplicação e o Guilherme entrega os gráficos dos resultados.
+o João Vitor também grava a tela da aplicação (decisão de 10/12) e o Guilherme entrega os gráficos
+dos resultados.
 
 | # | Bloco (tempo pedido) | Nosso tempo | Palavras | O que aparece na tela |
 |---|---|---|---|---|
@@ -95,15 +96,15 @@ indenização e o setor da empresa.
 
 Cada resposta vem com o trecho da ementa que a justifica.
 
-> ▶ **TELA** Um PDF de acórdão é enviado e os cartões se atualizam.
+> ▶ **TELA** O PDF de uma decisão de outro setor é enviado e os cartões se atualizam.
 
-Também dá para enviar o PDF do acórdão.
+Também dá para enviar o PDF da decisão.
 
 > ▶ **TELA** Aba Lote: envio de uma planilha, a barra de progresso e o botão de baixar.
 
 No lote, enviamos uma planilha com várias ementas e baixamos o resultado.
 
-> ▶ **TELA** Aba Jurimetria: barras por setor e faixas de valor.
+> ▶ **TELA** Aba Jurimetria: o painel inteiro, depois o valor mediano e o dano moral por setor.
 
 O painel de jurimetria resume mais de 2 mil decisões lidas pelo aluno: dano moral e valor típico
 por setor.
@@ -183,17 +184,27 @@ O código está no QR code. Obrigado!
 O bloco 3 segue o que a A6 promete em `docs/api.md`. **Conferir na tela real antes de gravar a voz**:
 se o lote ou o painel mostrarem outra coisa, a fala muda para o que aparece.
 
-## Gravação da tela (João Victor)
+## Gravação da tela (João Vitor)
 
 A voz é gravada à parte, então cada tomada é um vídeo curto, sem narração, na ordem do bloco 3. OBS
-em 1080p, zoom do navegador em 125%, sem outras abas nem notificações, mouse devagar, 2 segundos
-parados antes e depois de cada ação. A aplicação roda com o aluno de verdade
-(`python -m destila.api`), sem montagem de resultado.
+em 1080p, zoom do navegador em 125%, sem outras abas nem notificações (Windows em "Não incomodar",
+sem o botão "Peça ao Gemini" do Chrome), mouse devagar, 2 segundos parados antes e depois de cada
+ação, um clipe por tomada e sem transições. A aplicação roda com o aluno de verdade na GPU
+(`python -m destila.api`, sem `--cpu-economica`, que corta a ementa em 1.000 caracteres) e o
+Ollama ligado, sem montagem de resultado. O selo no topo tem que mostrar `CUDA`.
+
+Antes de gravar, uma extração com "Comparar com o professor" para carregar o `qwen2.5:7b`: a
+primeira chamada leva cerca de 100 s, as seguintes uns 5 s. O Ollama descarrega o modelo depois de
+5 minutos parado.
 
 1. Extrator: colar uma ementa, clicar em Extrair, esperar os cartões, rolar até os trechos destacados.
-2. Enviar o PDF de um acórdão.
-3. Lote: enviar um CSV com umas 10 ementas, esperar a barra, baixar o resultado.
-4. Jurimetria: o painel inteiro, depois o mouse sobre uma barra.
+   Uma tomada extra com "Comparar com o professor" marcado.
+2. Enviar o PDF de uma ementa de **outro setor e outro resultado** que a colada e sem nome de pessoa
+   física (por exemplo, gerado de um `texto` de `data/processed/documentos.jsonl`). Limpar a caixa
+   de texto antes: ela não muda com o PDF.
+3. Lote: enviar um CSV UTF-8 com 10 ementas (colunas `id` e `texto`), esperar a barra (cerca de 1
+   minuto: o lote extrai uma ementa por vez), baixar o resultado.
+4. Jurimetria: o painel inteiro, depois o mouse sobre uma barra do valor mediano por setor.
 5. A barra de endereço com 127.0.0.1.
 6. A lista de execuções do CI na `main`, todas verdes.
 
@@ -203,7 +214,7 @@ parados antes e depois de cada ação. A aplicação roda com o aluno de verdade
 |---|---|---|
 | sex 11/12 | Revisão do roteiro pelos três | os três |
 | sex 11/12 | Diagrama de blocos e slides de apoio (curva, tabela de custo, equipe com QR code) em 1920×1080, fonte de no mínimo 28 pt | João Vitor, com os gráficos da Frente C |
-| sáb 12/12 | Gravação da tela da aplicação | João Victor |
+| sáb 12/12 | Gravação da tela da aplicação | João Vitor (decisão de 10/12) |
 | sáb 12/12 | Narração completa | João Vitor |
 | dom 13/12 | Edição (DaVinci Resolve), legendas opcionais, música baixa ou nenhuma, conferir duração ≤ 2:58 | João Vitor |
 | dom 13/12 | Revisão final pelos três | os três |
