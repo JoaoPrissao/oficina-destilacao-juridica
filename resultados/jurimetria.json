@@ -1,0 +1,135 @@
+{
+  "n": 2116,
+  "modelo": "aluno-q05-0400-saida",
+  "por_segmento": [
+    {
+      "segmento": "banco_financeira",
+      "n": 1164,
+      "taxa_dano_reconhecido": 0.5510204081632653,
+      "valor_mediano": 7000.0,
+      "valor_medio": 7841.328223350254
+    },
+    {
+      "segmento": "outro",
+      "n": 374,
+      "taxa_dano_reconhecido": 0.4883720930232558,
+      "valor_mediano": 5000.0,
+      "valor_medio": 7495.476190476191
+    },
+    {
+      "segmento": "transporte_aereo",
+      "n": 198,
+      "taxa_dano_reconhecido": 0.8,
+      "valor_mediano": 7000.0,
+      "valor_medio": 8276.699029126214
+    },
+    {
+      "segmento": "telecom",
+      "n": 148,
+      "taxa_dano_reconhecido": 0.46017699115044247,
+      "valor_mediano": 5500.0,
+      "valor_medio": 6985.294117647059
+    },
+    {
+      "segmento": "energia_saneamento",
+      "n": 123,
+      "taxa_dano_reconhecido": 0.7570093457943925,
+      "valor_mediano": 5000.0,
+      "valor_medio": 183244.1403508772
+    },
+    {
+      "segmento": "plano_saude",
+      "n": 76,
+      "taxa_dano_reconhecido": 0.625,
+      "valor_mediano": 10000.0,
+      "valor_medio": 9538.461538461539
+    },
+    {
+      "segmento": "seguro",
+      "n": 33,
+      "taxa_dano_reconhecido": 0.5925925925925926,
+      "valor_mediano": 5000.0,
+      "valor_medio": 6090.909090909091
+    }
+  ],
+  "por_resultado": {
+    "nao_conhecido": 23,
+    "nao_provido": 952,
+    "parcialmente_provido": 928,
+    "provido": 213
+  },
+  "valores": [
+    {
+      "faixa": "até 2 mil",
+      "n": 15
+    },
+    {
+      "faixa": "2 a 5 mil",
+      "n": 310
+    },
+    {
+      "faixa": "5 a 10 mil",
+      "n": 323
+    },
+    {
+      "faixa": "10 a 20 mil",
+      "n": 48
+    },
+    {
+      "faixa": "acima de 20 mil",
+      "n": 13
+    }
+  ],
+  "por_orgao": [
+    {
+      "orgao": "15a Câmara de Direito Privado",
+      "n": 151,
+      "taxa_provimento": 0.5894039735099338
+    },
+    {
+      "orgao": "17a Câmara de Direito Privado",
+      "n": 141,
+      "taxa_provimento": 0.574468085106383
+    },
+    {
+      "orgao": "20a Câmara de Direito Privado",
+      "n": 127,
+      "taxa_provimento": 0.5590551181102362
+    },
+    {
+      "orgao": "13a Câmara de Direito Privado",
+      "n": 119,
+      "taxa_provimento": 0.5714285714285714
+    },
+    {
+      "orgao": "12a Câmara de Direito Privado",
+      "n": 117,
+      "taxa_provimento": 0.5299145299145299
+    },
+    {
+      "orgao": "24a Câmara de Direito Privado",
+      "n": 104,
+      "taxa_provimento": 0.6057692307692307
+    },
+    {
+      "orgao": "16a Câmara de Direito Privado",
+      "n": 100,
+      "taxa_provimento": 0.6
+    },
+    {
+      "orgao": "21a Câmara de Direito Privado",
+      "n": 87,
+      "taxa_provimento": 0.6206896551724138
+    },
+    {
+      "orgao": "Núcleo 4.0-T. V (DP2)",
+      "n": 81,
+      "taxa_provimento": 0.37037037037037035
+    },
+    {
+      "orgao": "18a Câmara de Direito Privado",
+      "n": 80,
+      "taxa_provimento": 0.6
+    }
+  ]
+}

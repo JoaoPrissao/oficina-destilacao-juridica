@@ -2,24 +2,26 @@
 
 from __future__ import annotations
 
+import csv
 from io import BytesIO
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from destila.api.extrator import Extrator
+from destila.api.extrator import Extrator, texto_para_extrator
+from destila.api.lote import extrair_lote
 from destila.contrato import alertas
 from destila.evidencias import evidencias
-from destila.professor.prompt import texto_da_ementa
 
 _WEB = Path(__file__).resolve().parents[3] / "web"
+_RESULTADOS = _WEB.parent / "resultados"
 _MAX_ARQUIVO = 2 * 1024 * 1024
 # Uma ementa cabe numa página e um acórdão inteiro raramente passa disso. O pypdf 7 já limita
 # cada fluxo descompactado a 75 MB; o teto de páginas limita quantos fluxos são lidos.
@@ -93,7 +95,7 @@ def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
         return await chamar(request)
 
     def extrair(texto: str, comparar_professor: bool) -> dict:
-        usado = texto_da_ementa(texto)
+        usado = texto_para_extrator(texto, extrator)
         if len(usado) < _MIN_TEXTO:
             raise HTTPException(422, "Informe uma ementa com pelo menos 50 caracteres.")
         resposta = extrator.extrair(usado)
@@ -127,6 +129,34 @@ def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
         arquivo: Annotated[UploadFile, File()], comparar_professor: Annotated[bool, Form()] = False
     ) -> dict:
         return extrair(_texto_do_arquivo(arquivo), comparar_professor)
+
+    @app.post("/api/lote")
+    def lote(arquivo: Annotated[UploadFile, File()]) -> Response:
+        if Path(arquivo.filename or "").suffix.casefold() != ".csv":
+            raise HTTPException(415, "Envie um arquivo CSV.")
+        conteudo = arquivo.file.read(_MAX_ARQUIVO + 1)
+        if len(conteudo) > _MAX_ARQUIVO:
+            raise HTTPException(413, "O arquivo excede o limite de 2 MB.")
+        return Response(
+            extrair_lote(conteudo, extrator),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="extracoes.csv"'},
+        )
+
+    @app.get("/api/jurimetria")
+    def jurimetria() -> FileResponse:
+        caminho = _RESULTADOS / "jurimetria.json"
+        if not caminho.is_file():
+            raise HTTPException(404, "rode python -m destila.jurimetria")
+        return FileResponse(caminho, media_type="application/json")
+
+    @app.get("/api/metricas")
+    def metricas() -> list[dict]:
+        try:
+            with (_RESULTADOS / "metricas.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+                return list(csv.DictReader(arquivo))
+        except FileNotFoundError:
+            return []
 
     @app.get("/", include_in_schema=False)
     def pagina() -> FileResponse:

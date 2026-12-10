@@ -14,7 +14,7 @@ from urllib.request import urlopen
 from destila.contrato import Extracao
 from destila.professor.cliente import Ollama
 from destila.professor.parser import interpretar_resposta
-from destila.professor.prompt import montar_prompt
+from destila.professor.prompt import MAX_CHARS, montar_prompt, texto_da_ementa
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,10 @@ class Extrator(Protocol):
     def extrair(self, texto: str) -> Resultado: ...
 
 
+def texto_para_extrator(texto: str, extrator: Extrator) -> str:
+    return texto_da_ementa(texto, max_chars=getattr(extrator, "max_chars", MAX_CHARS))
+
+
 class ExtratorFalso:
     nome = "aluno-falso"
     aparelho = "cpu"
@@ -54,12 +58,29 @@ class ExtratorFalso:
 
 
 class AlunoLocal:
-    def __init__(self, adaptador: Path):
-        from destila.aluno.treino import carregar, dispositivo
+    def __init__(self, adaptador: Path, *, cpu_economica: bool = False):
+        from destila.aluno.treino import MODELO_BASE, carregar, dispositivo
 
         self.nome = adaptador.name
         self.aparelho = dispositivo()
-        self._tok, self._modelo = carregar(adaptador)
+        self.max_chars = MAX_CHARS
+        if cpu_economica and self.aparelho == "cpu":
+            from peft import PeftModel
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+
+            self.max_chars = 1000
+            self._tok = AutoTokenizer.from_pretrained(MODELO_BASE)
+            self._tok.padding_side = "left"
+            if self._tok.pad_token is None:
+                self._tok.pad_token = self._tok.eos_token
+            # Reutiliza a precisão dos pesos armazenados para evitar expandi-los para float32.
+            base = AutoModelForCausalLM.from_pretrained(MODELO_BASE, torch_dtype="auto")
+            self._modelo = PeftModel.from_pretrained(
+                base, str(adaptador), autocast_adapter_dtype=False
+            )
+            self._modelo.eval()
+        else:
+            self._tok, self._modelo = carregar(adaptador)
         self._lock = Lock()
 
     def extrair(self, texto: str) -> Resultado:
