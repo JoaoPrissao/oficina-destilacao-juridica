@@ -113,10 +113,10 @@ solução que já existe e reconstrói a função dela observando o que ela prod
 | # | Parte | Solução de referência | Como a engenharia reversa foi aplicada | Situação |
 |---|---|---|---|---|
 | 1 | Corpus e recorte | portais de jurisprudência e o RepoJus | examinamos os registros sem documentação do que cada tribunal entrega; no TJSP só há a ementa, e o esquema foi redesenhado a partir disso | pronto: 500 ementas |
-| 2 | Esquema e validação | sistemas processuais que conferem o número único do CNJ | reconstruímos a regra do dígito verificador a partir da Resolução nº 65/2008 | pronto, com testes |
-| 3 | Gabarito | bases anotadas como o LeNER-Br | setor pelo assunto oficial, resultado sugerido por regras do padrão de escrita, tudo revisado à mão | pronto: 100 ementas revisadas à mão |
-| 4 | Consulta ao professor | serviços de IA por API, que só mostram entrada e saída; o Alpaca imitou um modelo da OpenAI com 52 mil respostas | o Qwen2.5-7B é usado só por texto, cada consulta é registrada | pronto: 500 de 500 em JSON válido |
-| 5 | Aluno | destilação, como o DistilBERT e o Alpaca | o aluno aprende só com os pares ementa e resposta, com 50, 150 e 400 exemplos | pronto: igual ao professor em 8, 60, 67 e 70 de 100 |
+| 2 | Esquema e validação | sistemas processuais que conferem o número único do CNJ | reconstruímos a regra do dígito verificador a partir da Resolução nº 65/2008 do CNJ (BRASIL, 2008) | pronto, com testes |
+| 3 | Gabarito | bases anotadas como o LeNER-Br (ARAUJO et al., 2018) | setor pelo assunto oficial, resultado sugerido por regras do padrão de escrita, tudo revisado à mão | pronto: 100 ementas revisadas à mão |
+| 4 | Consulta ao professor | serviços de IA por API, que só mostram entrada e saída; o Alpaca (TAORI et al., 2023) imitou um modelo da OpenAI com 52 mil respostas | o Qwen2.5-7B é usado só por texto, cada consulta é registrada | pronto: 500 de 500 em JSON válido |
+| 5 | Aluno | destilação, como o DistilBERT (SANH et al., 2019) e o Alpaca | o aluno aprende só com os pares ementa e resposta, com 50, 150 e 400 exemplos | pronto: igual ao professor em 8, 60, 67 e 70 de 100 |
 | 6 | Escolha das consultas | aprendizado ativo por cobertura (SENER; SAVARESE, 2018) e escolha de consultas (OREKONDY; SCHIELE; FRITZ, 2019) | ementas escolhidas por diversidade de texto (TF-IDF e k-means) em vez de sorteio | pronto: 33 e 66 de 100, contra 60 e 67 do sorteio |
 | 7 | Aluno com conhecimento do domínio | o próprio professor, que erra o setor | o setor das respostas de treino vem do assunto oficial do tribunal | pronto: setor oficial em 93 de 100, professor 81 |
 | 8 | Avaliação | acerto e fidelidade de Jagielski et al. (2020) | fidelidade mede a cópia; acerto mostra se ela serve | pronto: com 400 consultas, fidelidade média de 91% e acerto de 87% nos 4 campos |
