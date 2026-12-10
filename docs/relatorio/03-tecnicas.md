@@ -124,6 +124,30 @@ Tabela 2: ferramentas da camada de avaliação, auditoria e qualidade. Fonte: `p
 
 ### Aplicação web e jurimetria
 
-<!-- A escrever pelo João Victor (Frente A) até qui 10/12: FastAPI e a tela sem etapa de
-construção; leitura de PDF (pypdf); agregados de jurimetria e gráficos do painel (Chart.js);
-ferramentas de dados (DuckDB, PyArrow). Mesmo formato da subseção acima. -->
+A aplicação roda inteira no computador da equipe. A API é escrita em FastAPI e executada pelo
+Uvicorn em `127.0.0.1`, e ela mesma serve a tela, feita em HTML, CSS e JavaScript sem etapa de
+construção (pasta `web/`). A função que monta a API recebe o extrator como parâmetro, então os
+testes usam um aluno falso e não carregam modelo (seção 5). O texto dos PDFs enviados sai com o
+pypdf, e os trechos que justificam cada campo vêm de expressões regulares
+(`src/destila/evidencias.py`), sem um segundo modelo.
+
+Na jurimetria, o PyArrow lê o Parquet do RepoJus em lotes, só com as colunas necessárias, tanto
+para a amostra de 500 quanto para as 2.116 ementas do corpus (seção 4). Depois que o aluno extrai
+os campos, `python -m destila.jurimetria` agrega as previsões em `resultados/jurimetria.json` com a
+biblioteca padrão do Python: contagens por setor, resultado, faixa de valor e órgão julgador, a taxa
+de dano moral reconhecido e o valor mediano por setor. O valor típico é a mediana, e não a média,
+porque um único valor absurdo extraído pelo aluno, R$ 10 milhões, leva a média de energia e
+saneamento a R$ 183 mil, contra uma mediana de R$ 5.000. Os gráficos do painel e a curva da aba "Como funciona"
+usam o Chart.js, copiado em `web/vendor/` para que a tela funcione sem internet.
+
+| Ferramenta | Uso no projeto | Licença |
+|---|---|---|
+| FastAPI | rotas da API (`/api/extrair`, `/api/lote`, `/api/jurimetria` e outras) e entrega dos arquivos da tela | MIT |
+| Uvicorn | servidor HTTP local que executa a API | BSD-3 |
+| python-multipart | leitura dos formulários com arquivo (TXT, PDF e o CSV do lote) | Apache 2.0 |
+| pypdf | extração do texto dos PDFs enviados | BSD-3 |
+| Chart.js 4.5.1 | gráficos do painel de jurimetria e da curva de destilação, sem depender de internet | MIT |
+| PyArrow | leitura em lotes do Parquet do RepoJus, para a amostra e o corpus de jurimetria | Apache 2.0 |
+
+Tabela 3: ferramentas da camada de aplicação e de dados. Fonte: `pyproject.toml` (extras `web` e
+`dados`) e `web/vendor/chart-LICENSE.md`.
