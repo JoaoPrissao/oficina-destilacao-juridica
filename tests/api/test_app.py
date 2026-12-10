@@ -55,8 +55,40 @@ def test_saude_e_arquivos_da_tela(cliente):
         "professor_disponivel": False,
     }
     assert "Extrator de ementas" in cliente.get("/").text
-    for recurso in ("estilo.css", "app.js", "favicon.png"):
+    for recurso in ("estilo.css", "app.js", "favicon.png", "painel.js", "vendor/chart.umd.min.js"):
         assert cliente.get(f"/web/{recurso}").status_code == 200
+
+
+@pytest.mark.parametrize("separador", [";", ","])
+def test_lote_devolve_csv(cliente, separador):
+    arquivo = f'id{separador}texto\ncaso{separador}"{EMENTA}"\n'.encode("utf-8-sig")
+    resposta = cliente.post("/api/lote", files={"arquivo": ("lote.csv", arquivo)})
+    assert resposta.status_code == 200
+    assert resposta.headers["content-type"] == "text/csv; charset=utf-8"
+    assert resposta.text.splitlines()[-1] == "caso;nao_provido;True;8000.0;banco_financeira;true;"
+
+
+@pytest.mark.parametrize(
+    ("nome", "conteudo", "codigo"),
+    [
+        ("lote.txt", b"texto", 415),
+        ("lote.csv", b"id\n1\n", 422),
+        ("lote.csv", b"texto\ncurta\n", 422),
+        ("lote.csv", ("texto\n" + f'"{EMENTA}"\n' * 201).encode(), 413),
+    ],
+)
+def test_lote_rejeita_entrada_invalida(cliente, nome, conteudo, codigo):
+    assert cliente.post("/api/lote", files={"arquivo": (nome, conteudo)}).status_code == codigo
+
+
+def test_painel_le_resultados_e_trata_arquivos_ausentes(cliente, tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "_RESULTADOS", tmp_path)
+    assert cliente.get("/api/jurimetria").json() == {"detail": "rode python -m destila.jurimetria"}
+    assert cliente.get("/api/metricas").json() == []
+    (tmp_path / "jurimetria.json").write_text('{"n":1}', encoding="utf-8")
+    (tmp_path / "metricas.csv").write_text("modelo_id,media_macro\naluno,0.5\n", encoding="utf-8")
+    assert cliente.get("/api/jurimetria").json() == {"n": 1}
+    assert cliente.get("/api/metricas").json() == [{"modelo_id": "aluno", "media_macro": "0.5"}]
 
 
 def test_extrair_json_campos_alertas_e_evidencias(cliente):

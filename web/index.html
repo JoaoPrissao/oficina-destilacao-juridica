@@ -8,6 +8,8 @@
   <link rel="icon" href="/web/favicon.png" type="image/png">
   <link rel="stylesheet" href="/web/estilo.css">
   <script src="/web/app.js" type="module"></script>
+  <script src="/web/vendor/chart.umd.min.js" defer></script>
+  <script src="/web/painel.js" type="module"></script>
 </head>
 <body>
   <header class="topo">
@@ -18,6 +20,13 @@
   </header>
 
   <main class="largura">
+    <nav class="navegacao" aria-label="Seções do Destila Jus">
+      <a href="#extrator" data-aba="extrator" aria-current="page">Extrator</a>
+      <a href="#lote" data-aba="lote">Lote</a>
+      <a href="#jurimetria" data-aba="jurimetria">Jurimetria</a>
+      <a href="#como-funciona" data-aba="como-funciona">Como funciona</a>
+    </nav>
+    <section id="extrator" data-pagina>
     <div class="introducao">
       <h1>Extrator de ementas</h1>
       <p>Identifique o resultado do recurso, o dano moral, o valor da indenização e o segmento da empresa.</p>
@@ -85,6 +94,61 @@
       <ul class="legenda" id="legenda" aria-label="Legenda dos destaques"></ul>
       <p class="auxiliar" id="sem-evidencias" hidden>Nenhum trecho correspondente aos campos foi localizado.</p>
       <p class="texto-analisado" id="texto-analisado"></p>
+    </section>
+    </section>
+
+    <section id="lote" data-pagina hidden>
+      <div class="introducao"><h1>Extração em lote</h1>
+        <p>Envie um CSV UTF-8 com até 200 ementas. Use a coluna <code>texto</code> e, se precisar, <code>id</code>.</p>
+      </div>
+      <form class="painel lote" id="form-lote">
+        <label for="csv-lote">Arquivo CSV</label>
+        <input id="csv-lote" name="arquivo" type="file" accept=".csv" required>
+        <button class="botao" type="submit">Processar lote</button>
+        <progress id="progresso-lote" max="100" aria-label="Progresso do lote" hidden></progress>
+        <p id="estado-lote" role="status" hidden></p>
+        <a id="baixar-lote" class="botao download" download="extracoes.csv" hidden>Baixar resultados</a>
+      </form>
+    </section>
+
+    <section id="jurimetria" data-pagina hidden>
+      <div class="introducao"><h1>Jurimetria</h1>
+        <p id="resumo-jurimetria">Previsões do aluno sobre o corpus de ementas.</p>
+      </div>
+      <p class="erro" id="erro-jurimetria" role="status" hidden></p>
+      <div id="graficos-jurimetria" class="grade-graficos" hidden>
+        <section class="painel" aria-labelledby="titulo-segmentos"><h2 id="titulo-segmentos">Segmentos</h2>
+          <div class="grafico"><canvas id="grafico-segmentos" role="img" aria-label="Contagem por segmento previsto"></canvas></div>
+        </section>
+        <section class="painel" aria-labelledby="titulo-resultados"><h2 id="titulo-resultados">Resultado do recurso</h2>
+          <div class="grafico"><canvas id="grafico-resultados" role="img" aria-label="Contagem por resultado previsto"></canvas></div>
+        </section>
+        <section class="painel" aria-labelledby="titulo-valores"><h2 id="titulo-valores">Faixas de indenização</h2>
+          <div class="grafico"><canvas id="grafico-valores" role="img" aria-label="Contagem por faixa de valor em reais"></canvas></div>
+        </section>
+        <section class="painel" aria-labelledby="titulo-orgaos"><h2 id="titulo-orgaos">Órgãos com mais ementas</h2>
+          <div class="grafico"><canvas id="grafico-orgaos" role="img" aria-label="Cinco órgãos julgadores com mais ementas"></canvas></div>
+        </section>
+      </div>
+      <p class="auxiliar">Os gráficos usam campos informados pelo modelo. Cada distribuição pode ter um total diferente.</p>
+    </section>
+
+    <section id="como-funciona" data-pagina hidden>
+      <div class="introducao"><h1>Como funciona</h1>
+        <p>O aluno aprende com as respostas do professor e extrai dados no computador.</p>
+      </div>
+      <ol class="camadas" aria-label="Camadas do sistema">
+        <li><strong>Dados</strong><span>Ementas do TJSP no RepoJus</span></li>
+        <li><strong>Professor</strong><span>Qwen2.5 · 7,6 bilhões de parâmetros</span></li>
+        <li><strong>Aluno</strong><span>Qwen2.5 + LoRA · 0,5 bilhão de parâmetros</span></li>
+        <li><strong>API e tela</strong><span>FastAPI e processamento local</span></li>
+      </ol>
+      <section class="painel" aria-labelledby="titulo-curva">
+        <h2 id="titulo-curva">Desempenho por consultas ao professor</h2>
+        <p class="auxiliar">Média dos quatro campos no teste. A curva usa os alunos treinados por sorteio.</p>
+        <p id="erro-curva" class="erro" role="status" hidden></p>
+        <div class="grafico grafico-curva" id="painel-curva"><canvas id="grafico-curva" role="img" aria-label="Acerto e fidelidade por número de consultas"></canvas></div>
+      </section>
     </section>
   </main>
 </body>
