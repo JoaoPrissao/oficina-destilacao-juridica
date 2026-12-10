@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const inteiros = new Intl.NumberFormat("pt-BR");
+const reais = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const percentual = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
 const cores = ["#07564f", "#1c6394", "#573f7b", "#926013", "#3e6478", "#ad4837"];
 const titulos = {
   banco_financeira: "Banco ou financeira", telecom: "Telecomunicações",
@@ -15,7 +17,9 @@ async function json(rota) {
   return resposta.json();
 }
 
-function barras(id, rotulos, valores, horizontal = false, completos = rotulos) {
+function barras(id, rotulos, valores, horizontal = false, completos = rotulos, formato = null) {
+  const dica = { title: ([ponto]) => completos[ponto.dataIndex] };
+  if (formato) dica.label = ({raw}) => formato(raw);
   return new Chart($(id), {
     type: "bar",
     data: { labels: rotulos, datasets: [{ data: valores, backgroundColor: cores, borderRadius: 4 }] },
@@ -24,10 +28,10 @@ function barras(id, rotulos, valores, horizontal = false, completos = rotulos) {
       indexAxis: horizontal ? "y" : "x",
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: { title: ([ponto]) => completos[ponto.dataIndex] } },
+        tooltip: { callbacks: dica },
       },
       scales: {
-        [horizontal ? "x" : "y"]: { beginAtZero: true, ticks: { precision: 0 } },
+        [horizontal ? "x" : "y"]: { beginAtZero: true, ticks: formato ? { callback: formato, maxTicksLimit: 3, maxRotation: 0 } : { precision: 0 } },
         [horizontal ? "y" : "x"]: { grid: { display: false }, ticks: { autoSkip: false } },
       },
     },
@@ -38,12 +42,19 @@ async function painel() {
   const dados = await json("jurimetria");
   $("resumo-jurimetria").textContent = `${inteiros.format(dados.n)} ementas · ${dados.modelo}`;
   $("graficos-jurimetria").hidden = false;
-  barras("grafico-segmentos", dados.por_segmento.map(({segmento}) => titulos[segmento] ?? segmento),
-    dados.por_segmento.map(({n}) => n), true);
+  const setor = ({segmento}) => titulos[segmento] ?? segmento;
+  barras("grafico-segmentos", dados.por_segmento.map(setor), dados.por_segmento.map(({n}) => n), true);
+  // Mediana, nunca a média: um valor absurdo do aluno (R$ 10 milhões) leva a média de energia a R$ 183 mil.
+  const comValor = dados.por_segmento.filter(({valor_mediano}) => valor_mediano !== null);
+  barras("grafico-medianas", comValor.map(setor), comValor.map(({valor_mediano}) => valor_mediano),
+    true, undefined, reais.format);
+  const comTaxa = dados.por_segmento.filter(({taxa_dano_reconhecido}) => taxa_dano_reconhecido !== null);
+  barras("grafico-danos", comTaxa.map(setor), comTaxa.map(({taxa_dano_reconhecido}) => taxa_dano_reconhecido),
+    true, undefined, percentual.format);
   const resultados = Object.entries(dados.por_resultado);
   barras("grafico-resultados", resultados.map(([nome]) => titulos[nome] ?? nome),
     resultados.map(([, n]) => n), true);
-  barras("grafico-valores", dados.valores.map(({faixa}) => faixa), dados.valores.map(({n}) => n));
+  barras("grafico-valores", dados.valores.map(({faixa}) => faixa), dados.valores.map(({n}) => n), true);
   const orgaos = dados.por_orgao.slice(0, 5);
   barras("grafico-orgaos", orgaos.map(({orgao}) => orgao.replace(" de Direito Privado", " Dir. Privado")),
     orgaos.map(({n}) => n), true, orgaos.map(({orgao}) => orgao));

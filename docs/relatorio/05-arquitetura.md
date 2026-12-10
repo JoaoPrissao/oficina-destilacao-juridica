@@ -93,7 +93,6 @@ As rotas `/api/lote`, que recebe um CSV com até 200 ementas e devolve outro CSV
 `/api/jurimetria`, que alimenta o painel com os agregados das 2.116 ementas do corpus de
 jurimetria extraídas pelo aluno, completam a aplicação. O contrato completo está em `docs/api.md`
 e a implementação na seção 7.
-<!-- conferir lote e painel com a A6 antes de fechar -->
 
 ### Avaliação e defesa
 
@@ -122,10 +121,10 @@ solução que já existe e reconstrói a função dela observando o que ela prod
 | 8 | Avaliação | acerto e fidelidade de Jagielski et al. (2020) | fidelidade mede a cópia; acerto mostra se ela serve | pronto: com 400 consultas, fidelidade média de 91% e acerto de 87% nos 4 campos |
 | 9 | Impressão digital | a fidelidade nos erros: uma cópia fiel herda os erros do original | comparamos onde o aluno e o professor erram juntos | pronto: fora o setor, o aluno de 400 repete 58% dos erros do professor; o modelo base, 12,5% |
 | 10 | Vazamento | pertencimento (SHOKRI et al., 2017) e canários (CARLINI et al., 2019) | as mesmas técnicas apontadas para o nosso aluno, com frases secretas inventadas | pronto: pertencimento com AUC de 0,84 no `completa` e 0,49 no `saida`; nenhuma das 10 frases secretas revelada |
-| 11 | Aplicação web e painel | serviços de jurimetria na nuvem (Turivius, Predictus, Data Lawyer) | reproduzimos a função principal (texto entra, campos saem) com um modelo que roda na máquina do escritório | extrator pronto; lote e painel em andamento |
+| 11 | Aplicação web e painel | serviços de jurimetria na nuvem (Turivius, Predictus, Data Lawyer) | reproduzimos a função principal (texto entra, campos saem) com um modelo que roda na máquina do escritório | pronto: extrator, PDF, lote e painel com 2.116 ementas; 5,6 s por ementa na GPU |
 | 12 | Custo | preços de tabela das APIs comerciais | medimos tempo e energia do aluno e do professor no computador | pronto: R$ 0,05 contra R$ 12 a R$ 50 por 1.000 ementas |
 
-Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 09/12/2026. Fonte: os
+Tabela 3: partes do projeto e a engenharia reversa aplicada. Situação em 10/12/2026. Fonte: os
 autores, a partir de `data/processed/` e `resultados/`.
 
 As linhas 4, 5 e 10 concentram o estudo. Na 4, a engenharia reversa é feita sobre o comportamento

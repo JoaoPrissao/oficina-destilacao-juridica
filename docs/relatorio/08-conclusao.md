@@ -33,9 +33,12 @@ Como produto, o aluno roda no computador do escritório e extrai 1.000 ementas e
 centavos de energia da placa de vídeo, ou em pouco mais de duas horas sem placa. As APIs de modelos
 grandes cobram de R$ 12,52 a R$ 50,08 pelo mesmo trabalho e recebem o texto da decisão (seção 7).
 
-<!-- Completar depois da A6: uma leitura do painel de jurimetria a partir de
-`resultados/jurimetria.json`. Nas limitações, os 2 valores absurdos que o aluno extraiu do corpus
-de jurimetria (B3: pedido tomado como valor fixado), que fazem o painel usar a mediana. -->
+Aplicado às 2.116 ementas do corpus de jurimetria, o aluno desenha o perfil das apelações com
+pedido de dano moral no TJSP de 2024: 1.164 ementas (55%) são de bancos e financeiras, e os
+recursos se dividem quase igualmente entre não providos (952) e parcialmente providos (928). A
+indenização mediana fica entre R$ 5.000 e R$ 7.000 na maioria dos setores, com a maior em planos de
+saúde, R$ 10.000, e o dano moral é reconhecido com mais frequência em transporte aéreo, em 80% das
+ementas em que o aluno informa esse campo (`resultados/jurimetria.json`).
 
 ### Limitações
 
@@ -50,7 +53,10 @@ acerto, mas não passou pela auditoria de pertencimento, que rodamos só no `sai
 A comparação entre diversidade e sorteio com 50 consultas fala daquela lista, com poucos casos de
 dano moral negado, e não do método de seleção em geral. E o zero nas frases secretas não torna o
 `completa` seguro: cada frase entrou só três vezes no treino, e a AUC de 0,84 mostra que ele
-guardou as ementas que viu.
+guardou as ementas que viu. O painel de jurimetria, por sua vez, mostra previsões do aluno, sem
+gabarito para as 2.116 ementas. Em dois casos ele tomou o valor pedido como o valor fixado
+(R$ 10 milhões e R$ 60 mil); o primeiro sozinho leva a média de energia e saneamento a R$ 183 mil,
+e por isso o painel usa a mediana.
 
 O escopo também é estreito. Professor e aluno são da mesma família, o Qwen2.5, com o mesmo
 tokenizador, e não testamos copiar um professor de outra família. O recorte cobre um tribunal, um

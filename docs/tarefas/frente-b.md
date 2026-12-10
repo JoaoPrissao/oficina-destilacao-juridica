@@ -9,14 +9,14 @@ o merge dos PRs no mesmo dia.
 
 | Tarefa | Prazo | Status |
 |---|---|---|
-| B0: coordenação e integração | contínuo | Drive compartilhado em 28/11 |
+| B0: coordenação e integração | contínuo | A6 testada com o aluno em GPU em 10/12 (comentário no #35); ajustes finais da A6 e da A3 na `frente-b`; código congela sex 11/12 |
 | B1: professor rotula as 500 ementas | sex 27/11 | **pronta**: 500 de 500 em JSON válido, 5,7 s por ementa |
 | B2: aluno com 50, 150 e 400 e previsões | sáb 28/11 | **pronta**: igual ao professor nos 4 campos em 8, 60, 67 e 70 de 100 |
 | B3: aluno extrai o corpus de jurimetria | **sex 04/12** | **pronta** (07/12): 2.116 de 2.116 em JSON válido, 78 min no PC (37 min por 1.000); 2 valores absurdos do aluno (R$ 10 milhões e R$ 60 mil, pedido tomado como fixado): o painel da A6 deve usar a mediana |
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **pronta** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; adaptadores `saida`, `corrigido` e `completa` no Drive |
 | B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; a B3 confirmou o tempo (37 min por 1.000 em lote) |
-| B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua; números da C2, C3 e C6 no bloco 4 (09/12): falta a revisão dos três |
-| B7: relatório final | **dom 13/12** | em andamento (10/12): suas seções prontas (01, 02, 05, 08 e as suas partes da 03 e da 07) e as suas referências no `referencias.md`; seção 06 revisada; subseção do Guilherme na 03 entregue (#33); faltam a subseção do João Victor na 03, a parte dele na 07, o fim da 04 e, depois da A6, a leitura do painel na 08 |
+| B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua; números da C2, C3 e C6 no bloco 4 (09/12); a gravação da tela também é sua (decisão de 10/12): falta a revisão dos três |
+| B7: relatório final | **dom 13/12** | em andamento (10/12): as 8 seções no repositório, com as figuras de 1 a 9 (04 e 07 do João Victor, #36; a subseção dele na 03 e a leitura do painel na 08, pela `frente-b`); faltam a referência ABNT do RepoJus, juntar tudo e exportar em PDF |
 
 Comandos do dia a dia (na raiz do repositório):
 
@@ -42,7 +42,8 @@ em `Projects/Oficina de Integracao/Estado Atual.md`.
 
 - [x] Drive compartilhado com os dois.
 - [x] Copiar `modelos\aluno-q05-0400-saida` (e, depois da B5, o `-completa`) para a pasta do Drive.
-- [ ] Revisar os PRs no mesmo dia; rodar a API da A4 com o aluno de verdade e contar no PR.
+- [x] Revisar os PRs no mesmo dia; rodar a API com o aluno de verdade e contar no PR (A6, #35,
+      10/12: 5,6 s por ementa na GPU).
 - [ ] Na sexta 11/12, congelar o código: depois disso, só correção de erro.
 
 ---
@@ -135,7 +136,8 @@ fonte) e o potencial de uso (contencioso de massa em bancos, seguradoras e escri
 
 - [x] 07/12: roteiro com o texto de cada fala
 - [ ] sex 11/12: revisão do roteiro pelos três; diagrama de blocos e telas de apoio
-- [ ] sáb 12/12: narração completa (só você, decisão de 07/12); coletar a gravação da tela
+- [ ] sáb 12/12: narração completa (só você, decisão de 07/12) e as tomadas da tela (também você,
+      decisão de 10/12)
 - [ ] dom 13/12: edição no DaVinci Resolve, duração de no máximo 2:58, revisão pelos três
 - [ ] seg 14/12: exportar `.mp4` 1080p, YouTube não listado (e cópia no Drive), postar no Moodle
 
@@ -145,7 +147,7 @@ fonte) e o potencial de uso (contencioso de massa em bancos, seguradoras e escri
 
 - **Prazo:** domingo 13/12 · Estrutura e responsáveis em `docs/relatorio/README.md`
 
-- [ ] qui 10/12: suas seções (01, 02, 05 e parte da 07) e as dos colegas no repositório
+- [x] qui 10/12: suas seções (01, 02, 05 e parte da 07) e as dos colegas no repositório
 - [ ] sáb 12/12: conclusão e referências
 - [ ] dom 13/12: juntar tudo num documento só, revisar, exportar em PDF (entrega junto com o vídeo,
       a confirmar no Moodle)

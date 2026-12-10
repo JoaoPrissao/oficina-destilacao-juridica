@@ -18,27 +18,35 @@ Como funciona mostra as camadas do sistema e a curva de acerto e fidelidade por
 quantidade de consultas, alimentada por `/api/metricas`.
 [Métricas da avaliação](../../resultados/metricas.csv)
 
-![Extrator com os quatro campos e os trechos destacados](../../web/docs/extrator-demo.jpg)
+![Extrator com os quatro campos e os trechos destacados](figuras/extrator.jpg)
 
-Figura 1. Extração de uma ementa de exemplo no modo simulado. Fonte: captura da aplicação Destila Jus.
+Figura 8: extração de uma ementa de transporte aéreo do conjunto de teste pelo aluno de 400
+consultas, na GPU, em 5,6 s, com os trechos que justificam cada campo. Fonte: captura da aplicação
+Destila Jus.
 
 ### Painel de jurimetria
 
 `/api/jurimetria` serve os agregados de 2.116 ementas processadas pelo aluno da
 demonstração. O painel mostra a contagem por segmento, resultado do recurso,
-faixa de indenização e órgãos julgadores mais frequentes. O cálculo usa os
+faixa de indenização e órgãos julgadores mais frequentes, além do valor mediano
+da indenização e da taxa de dano moral reconhecido em cada segmento. O cálculo usa os
 campos presentes nas previsões válidas. As distribuições descrevem o recorte do
 projeto e estão sujeitas aos erros de classificação do aluno.
 
 O aluno classificou 1.164 ementas como banco ou financeira, o segmento mais
 frequente. Entre os resultados do recurso, previu 952 não providos e 928
 parcialmente providos. Nas previsões com valor utilizável, a maior mediana por
-segmento foi de R$ 10.000 em planos de saúde.
+segmento foi de R$ 10.000 em planos de saúde. O painel mostra a mediana, e não a
+média, porque um único valor absurdo do aluno, R$ 10 milhões, eleva a média de
+energia e saneamento a R$ 183 mil, enquanto a mediana do segmento é de R$ 5.000. O dano
+moral foi reconhecido com mais frequência em transporte aéreo, em 80% das
+previsões que informam esse campo.
 [Agregados do painel](../../resultados/jurimetria.json)
 
 ![Painel do Destila Jus com as distribuições do corpus](figuras/jurimetria-demo.jpg)
 
-Figura 2. Painel com as previsões já geradas pelo aluno nas 2.116 ementas. Fonte: captura da aplicação Destila Jus.
+Figura 9: painel com as previsões já geradas pelo aluno nas 2.116 ementas. Fonte: captura da
+aplicação Destila Jus.
 
 ### Viabilidade e custo
 
