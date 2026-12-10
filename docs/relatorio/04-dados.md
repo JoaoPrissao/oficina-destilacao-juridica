@@ -21,8 +21,16 @@ A avaliação de acerto usa quatro campos de referência por ementa: o resultado
 do recurso, o reconhecimento do dano moral, o valor final da indenização e o
 segmento da empresa. A planilha obtém o segmento do assunto oficial e sugere o
 resultado por expressões no fim da ementa. A regra sugeriu um resultado em 75
-das 100 ementas. O protocolo prevê revisão humana independente para conferir o
-resultado e resolver o reconhecimento e o valor do dano moral. Quando a ementa
-não informa o valor final, o campo é registrado como `null`. A taxa de acerto
-das sugestões e o tempo de revisão ainda estão pendentes.
-[Planilha de revisão](../../data/processed/gabarito_revisao.csv)
+das 100 ementas. A revisão humana conferiu o resultado e resolveu os campos de
+dano moral em 52 min e 31 s. A regra coincidiu com 73 dos rótulos revisados,
+ou 97,3% das 75 sugestões e 73% das 100 ementas de teste. Dois casos com
+sugestão ficaram sem resultado definido na revisão. Quando a ementa não
+informa o valor final, o campo fica como `null`.
+[Planilha de revisão](../../data/processed/gabarito_revisao.csv) ·
+[PR do gabarito](https://github.com/JoaoPrissao/oficina-destilacao-juridica/pull/26)
+
+As 2.116 ementas elegíveis restantes formam o corpus de jurimetria. Elas seguem
+o mesmo recorte e não compartilham IDs ou textos com as 500 da amostra principal.
+O painel usa as previsões do aluno treinado com 400 respostas do professor.
+[Corpus de jurimetria](../../data/processed/jurimetria/documentos.jsonl) ·
+[Previsões](../../data/processed/jurimetria/predicoes.jsonl)
