@@ -1,4 +1,6 @@
+import sys
 from io import BytesIO
+from types import SimpleNamespace
 
 import pytest
 
@@ -241,3 +243,44 @@ def test_adapter_do_aluno_usa_prompt_e_parser_sem_carregar_modelo(tmp_path, monk
     assert resposta.campos.resultado == "nao_provido"
     assert resposta.campos.valor_dano_moral == 8000.0
     assert resposta.segundos == 0.543
+
+
+def test_cpu_economica_preserva_precisao_do_modelo_e_do_adaptador(tmp_path, monkeypatch):
+    from destila.aluno import treino
+
+    tokenizer = SimpleNamespace(pad_token=None, eos_token="fim")
+    base = object()
+    modelo = SimpleNamespace(eval=lambda: None)
+    monkeypatch.setattr(treino, "dispositivo", lambda: "cpu")
+
+    def carregar_base(nome, *, torch_dtype):
+        assert nome == treino.MODELO_BASE
+        assert torch_dtype == "auto"
+        return base
+
+    def carregar_adaptador(rede, caminho, *, autocast_adapter_dtype):
+        assert rede is base and caminho == str(tmp_path)
+        assert not autocast_adapter_dtype
+        return modelo
+
+    monkeypatch.setitem(
+        sys.modules,
+        "transformers",
+        SimpleNamespace(
+            AutoModelForCausalLM=SimpleNamespace(from_pretrained=carregar_base),
+            AutoTokenizer=SimpleNamespace(from_pretrained=lambda _: tokenizer),
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "peft",
+        SimpleNamespace(
+            PeftModel=SimpleNamespace(from_pretrained=carregar_adaptador),
+        ),
+    )
+
+    aluno = extratores.AlunoLocal(tmp_path, cpu_economica=True)
+    assert aluno.aparelho == "cpu"
+    assert len(extratores.texto_para_extrator("ementa " * 500, aluno)) <= 1000
+    assert tokenizer.padding_side == "left"
+    assert tokenizer.pad_token == tokenizer.eos_token

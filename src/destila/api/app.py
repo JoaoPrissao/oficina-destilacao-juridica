@@ -15,11 +15,10 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
-from destila.api.extrator import Extrator
+from destila.api.extrator import Extrator, texto_para_extrator
 from destila.api.lote import extrair_lote
 from destila.contrato import alertas
 from destila.evidencias import evidencias
-from destila.professor.prompt import texto_da_ementa
 
 _WEB = Path(__file__).resolve().parents[3] / "web"
 _RESULTADOS = _WEB.parent / "resultados"
@@ -96,7 +95,7 @@ def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
         return await chamar(request)
 
     def extrair(texto: str, comparar_professor: bool) -> dict:
-        usado = texto_da_ementa(texto)
+        usado = texto_para_extrator(texto, extrator)
         if len(usado) < _MIN_TEXTO:
             raise HTTPException(422, "Informe uma ementa com pelo menos 50 caracteres.")
         resposta = extrator.extrair(usado)

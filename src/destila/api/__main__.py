@@ -18,6 +18,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--porta", type=int, default=8000)
     parser.add_argument("--falso", action="store_true", help="abre a tela sem carregar modelos")
     parser.add_argument("--sem-professor", action="store_true", help="dispensa o Ollama")
+    parser.add_argument(
+        "--cpu-economica",
+        action="store_true",
+        help="mantém a precisão dos pesos no carregamento em CPU",
+    )
     args = parser.parse_args(argv)
     if not 1 <= args.porta <= 65535:
         parser.error("a porta deve estar entre 1 e 65535")
@@ -30,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         if not (args.adaptador / "adapter_config.json").is_file():
             parser.error(f"adaptador não encontrado em {args.adaptador}. Use --falso para testar.")
         try:
-            extrator = AlunoLocal(args.adaptador)
+            extrator = AlunoLocal(args.adaptador, cpu_economica=args.cpu_economica)
         except ImportError as erro:
             parser.error(f'instale as dependências com pip install -e ".[web,modelo]" ({erro})')
         if not args.sem_professor:

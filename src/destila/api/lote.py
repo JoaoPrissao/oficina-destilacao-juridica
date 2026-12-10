@@ -7,9 +7,8 @@ from io import StringIO
 
 from fastapi import HTTPException
 
-from destila.api.extrator import Extrator
+from destila.api.extrator import Extrator, texto_para_extrator
 from destila.contrato import Extracao, alertas
-from destila.professor.prompt import texto_da_ementa
 
 
 def extrair_lote(conteudo: bytes, extrator: Extrator) -> str:
@@ -29,7 +28,7 @@ def extrair_lote(conteudo: bytes, extrator: Extrator) -> str:
                 raise HTTPException(
                     422, f"As colunas da ementa {numero} não coincidem com o cabeçalho."
                 )
-            ementa = texto_da_ementa(linha["texto"])
+            ementa = texto_para_extrator(linha["texto"], extrator)
             if len(ementa) < 50:
                 raise HTTPException(422, f"A ementa {numero} precisa de pelo menos 50 caracteres.")
             entradas.append((linha.get("id") or str(numero), ementa))
