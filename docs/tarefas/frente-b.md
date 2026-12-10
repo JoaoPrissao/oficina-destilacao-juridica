@@ -16,7 +16,7 @@ o merge dos PRs no mesmo dia.
 | B5: treinos novos (seleção, rótulos corrigidos, `completa` com canários) | **dom 06/12** | **pronta** (04/12): `corrigido` acerta o segmento oficial em 93 de 100 (professor 81, aluno de 400 79); `completa` igual ao professor nos 4 campos em 72 de 100; `div` em 33 (50) e 66 (150) de 100, contra 60 e 67 do sorteio; adaptadores `saida`, `corrigido` e `completa` no Drive |
 | B6: viabilidade e custo | qua 09/12 | **pronta** (04/12): `resultados/custo.md`; aluno R$ 0,05 e 40 min por 1.000 ementas, APIs grandes R$ 12 a R$ 50; a B3 confirmou o tempo (37 min por 1.000 em lote) |
 | B4: vídeo pitch de 3 minutos | **seg 14/12** | roteiro pronto (07/12) em `docs/video.md`, narração só sua; números da C2, C3 e C6 no bloco 4 (09/12): falta a revisão dos três |
-| B7: relatório final | **dom 13/12** | em andamento (09/12): suas seções prontas (01, 02, 05 e as suas partes da 03 e da 07), seção 06 revisada; faltam as subseções do Guilherme e do João Victor na 03 e a parte do João Victor na 07 |
+| B7: relatório final | **dom 13/12** | em andamento (10/12): suas seções prontas (01, 02, 05, 08 e as suas partes da 03 e da 07) e as suas referências no `referencias.md`; seção 06 revisada; subseção do Guilherme na 03 entregue (#33); faltam a subseção do João Victor na 03, a parte dele na 07, o fim da 04 e, depois da A6, a leitura do painel na 08 |
 
 Comandos do dia a dia (na raiz do repositório):
 
