@@ -85,6 +85,7 @@ mark { border-radius: .2rem; padding: .08em .12em; color: var(--texto); box-deco
 .lote progress { width: 100%; accent-color: var(--verde); }
 .download { display: inline-flex; align-items: center; text-decoration: none; }
 .grade-graficos, .camadas { display: grid; gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grade-graficos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grade-graficos .painel { padding: .7rem .85rem; }
 .grade-graficos h2 { font-size: 1.13rem; }
 .grafico { position: relative; height: 9.4rem; margin-top: .4rem; }
