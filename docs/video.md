@@ -160,11 +160,11 @@ Serve para bancos, seguradoras e planos de saúde, que lidam com milhares de pro
 
 ### 6. Equipe e encerramento · 2:40 a 2:55
 
-> **TELA** "Destila Jus", nome e função dos três (João Vitor: modelo e integração; João Victor:
+> **TELA** "Grifo Lab", nome e função dos três (João Vitor: modelo e integração; João Victor:
 > dados e aplicação; Guilherme: avaliação e defesa), UTFPR Apucarana · Oficina de Integração
 > 2026/2 e o QR code do repositório.
 
-Eu sou o João Vitor, e fiz o Destila Jus com o João Victor e o Guilherme.
+Eu sou o João Vitor, e fiz o Grifo Lab com o João Victor e o Guilherme.
 
 O código está no QR code. Obrigado!
 

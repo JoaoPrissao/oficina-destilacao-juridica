@@ -1,4 +1,4 @@
-# Projeto: Destila Jus (destilação jurídica com auditoria de vazamento)
+# Projeto: Grifo Lab (destilação jurídica com auditoria de vazamento)
 
 Disciplina **Oficina de Integração** (Engenharia de Computação, UTFPR Apucarana), semestre 2026/2.
 Equipe: João Vitor Prissão Oliveira (coordenação, Frente B), João Victor Silva de Lima (Frente A)
