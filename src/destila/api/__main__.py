@@ -1,4 +1,4 @@
-"""Executa o Destila Jus no navegador, no próprio computador."""
+"""Executa o Grifo Lab no navegador, no próprio computador."""
 
 from __future__ import annotations
 

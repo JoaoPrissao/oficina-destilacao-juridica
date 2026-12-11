@@ -1,4 +1,4 @@
-# API e tela web (Destila Jus)
+# API e tela web (Grifo Lab)
 
 A aplicação é uma API em FastAPI que também serve a tela (pasta `web/`, HTML, CSS e JavaScript
 sem etapa de build). Roda no PC com a GPU, mas também em CPU (mais devagar).

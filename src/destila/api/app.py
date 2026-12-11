@@ -80,7 +80,7 @@ def _comparar(professor: Extrator | None, texto: str) -> dict | None:
 
 def criar_app(extrator: Extrator, professor: Extrator | None = None) -> FastAPI:
     # A aplicação local não usa logs OpenTelemetry.
-    app = FastAPI(title="Destila Jus", telemetry={"logs": False})
+    app = FastAPI(title="Grifo Lab", telemetry={"logs": False})
 
     @app.middleware("http")
     async def mesma_origem(request: Request, chamar):

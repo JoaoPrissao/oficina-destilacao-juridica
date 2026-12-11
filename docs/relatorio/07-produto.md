@@ -21,8 +21,8 @@ quantidade de consultas, alimentada por `/api/metricas`.
 ![Extrator com os quatro campos e os trechos destacados](figuras/extrator.jpg)
 
 Figura 8: extração de uma ementa de transporte aéreo do conjunto de teste pelo aluno de 400
-consultas, na GPU, em 5,6 s, com os trechos que justificam cada campo. Fonte: captura da aplicação
-Destila Jus.
+consultas, na GPU, em 5,7 s, com os trechos que justificam cada campo. Fonte: captura da aplicação
+Grifo Lab.
 
 ### Painel de jurimetria
 
@@ -43,10 +43,10 @@ moral foi reconhecido com mais frequência em transporte aéreo, em 80% das
 previsões que informam esse campo.
 [Agregados do painel](../../resultados/jurimetria.json)
 
-![Painel do Destila Jus com as distribuições do corpus](figuras/jurimetria-demo.jpg)
+![Painel do Grifo Lab com as distribuições do corpus](figuras/jurimetria-demo.jpg)
 
 Figura 9: painel com as previsões já geradas pelo aluno nas 2.116 ementas. Fonte: captura da
-aplicação Destila Jus.
+aplicação Grifo Lab.
 
 ### Viabilidade e custo
 
